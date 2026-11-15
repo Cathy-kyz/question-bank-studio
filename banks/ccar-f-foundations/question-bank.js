@@ -3885,5 +3885,32 @@ window.IMPORTED_QUESTIONS = [
       "en": "In structured data extraction architectures, relying on natural language prompt directives, few-shot examples,\nor markdown delimiters leaves payload generation inherently vulnerable to non-deterministic parsing failures.\nEven capable large language models can produce conversational preambles, trailing explanations, or subtle\nJSON syntax malformations such as invalid escaping, trailing commas, or omitted closing brackets. Passing\nthe target JSON schema via output_config.format enables structured outputs through API-level constrained\ndecoding. This mechanism enforces schema compliance directly at the token generation and sampling stage\nusing grammar-based constraints, making it impossible for the model to emit invalid JSON syntax or violate\nspecified data types and required property definitions. Downstream processing pipelines receive guaranteed,\nschema-compliant structured data on the initial inference pass without requiring post-processing or error\nrecovery. Conversely, prompt formatting (Option A) and regular expression parsing (Option C) remain fragile\nheuristics that fail on complex nested objects or edge cases. Implementing retry loops (Option B) introduces\nlatency, non-deterministic execution times, and compounded API costs without solving the underlying\ngeneration reliability issue.\n\nReferences / Topics: Study Guide – Prompt Engineering and Structured Output; Constrained Decoding and\nStructured Outputs; JSON Schema Validation Standards."
     },
     "sourceLanguage": "en"
+  },
+  {
+    "id": 157,
+    "domain": "agent",
+    "category": "Agentic Architecture and Orchestration",
+    "prompt": {
+      "en": "After the web search agent and document analysis agent complete their tasks, the coordinator invokes the synthesis agent. However, the synthesis agent responds that it cannot complete the task because no research findings were provided.\n\nWhat is the most likely cause of this issue?"
+    },
+    "options": [
+      {
+        "en": "The subagents need to share a single API connection to enable automatic context sharing between invocations."
+      },
+      {
+        "en": "The synthesis agent needs tools that can fetch results directly from the other agents' conversation histories."
+      },
+      {
+        "en": "The coordinator did not include the outputs from the previous agents in the synthesis agent's prompt."
+      },
+      {
+        "en": "The synthesis agent's context window is not large enough to hold the combined outputs from both previous agents."
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "en": "Subagents start with a fresh context window and do not inherit the coordinator's conversation or other subagents' results. The coordinator must pass the required findings in the synthesis agent's prompt. The error indicates the findings never arrived, which is a handoff gap, not a connection, tool, or capacity problem."
+    },
+    "sourceLanguage": "en"
   }
 ];

@@ -1,8 +1,8 @@
 /* Original practice items inspired by the exam's published topic distribution; not copied from the PDF. */
 const DOMAINS = [
   { id: "code", weight: 36, en: "Claude Code Configuration and Workflows", ja: "Claude Codeの設定とワークフロー", zh: "Claude Code 配置与工作流" },
-  { id: "prompt", weight: 27, en: "Prompt Engineering and Structured Output", ja: "プロンプト設計と構造化出力", zh: "提示设计与结构化输出" },
-  { id: "mcp", weight: 19, en: "Tool Design and MCP Integration", ja: "ツール設計とMCP連携", zh: "工具设计与 MCP 集成" },
+  { id: "prompt", weight: 27, en: "Prompt Engineering and Structured Output", ja: "プロンプトエンジニアリングと構造化出力", zh: "提示设计与结构化输出" },
+  { id: "mcp", weight: 19, en: "Tool Design and MCP Integration", ja: "ツール設計とMCP統合", zh: "工具设计与 MCP 集成" },
   { id: "agent", weight: 31, en: "Agentic Architecture and Orchestration", ja: "エージェントアーキテクチャとオーケストレーション", zh: "智能体架构与编排" },
   { id: "reliability", weight: 39, en: "Context Management and Reliability", ja: "コンテキスト管理と信頼性", zh: "上下文管理与可靠性" }
 ];

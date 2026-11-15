@@ -1,9 +1,33 @@
 # 日本語訳スタイルガイド（参照教材反映）
 
 CC英単語対策の「紛らわしいペア」とCCAR-F対策の付録用語集を基準に、設問・選択肢・解説の訳語を統一する。
+**公式の日本語版試験ガイド（Claude Certified Architect – Foundations 試験ガイド v1.0）と食い違う場合は、試験ガイドの表記を優先する。**
+
+## 試験ガイド準拠の訳語（最優先）
+- 分野名：エージェントアーキテクチャとオーケストレーション／ツール設計とMCP統合／Claude Codeの設定とワークフロー／プロンプトエンジニアリングと構造化出力／コンテキスト管理と信頼性
+- シナリオの導入文は、ガイド第5章の日本語を一字一句そのまま使う（「あなたは、…」で始まる）。
+- agentic loop: エージェントループ（「エージェンティックループ」は使わない）
+- retry: リトライ（「再試行」は使わない）／retryable: リトライ可能
+- false positive: 誤検知（「誤検出」は使わない）
+- confidence: 確信度（「信頼度」は使わない。「信頼性」はreliability）
+- findings: 指摘事項（単に「指摘」「所見」「検出事項」とはしない。動詞の「指摘する」は可）
+- provenance: 出所（「来歴」は使わない）／source: 情報源（citation・引用の意味でのみ「出典」）／claim-source mapping: 主張と情報源の対応付け
+- context degradation（context rot）: コンテキストの劣化
+- calibration: キャリブレーション（「較正」「校正」は使わない）
+- few-shot: few-shotプロンプティング／few-shotの例（「少数例」は使わない）
+- tool use（tool_use）: ツール使用／tool call: ツール呼び出し／tool result: ツールの結果／tool description: ツールの説明
+- structured error response: 構造化されたエラーレスポンス（「エラー応答」は使わない）
+- handoff: ハンドオフ（構造化されたハンドオフサマリー）。人間の担当者への引き渡しは「エスカレーション」と訳し、「引き継ぎ」は使わない。
+- deterministic: 決定論的／probabilistic: 確率的（「決定的」は使わない）
+- parallel（サブエージェントの並列生成）: 並列（「並行」は使わない）
+- coordinator: コーディネーター／human agent: 人間の担当者／human review: 人間によるレビュー
+- semantic error: 意味的なエラー（「意味上の」は使わない）
+- prompt chaining: プロンプトチェーン／plan mode: プランモード／direct execution: 直接実行
+- web search: ウェブ検索／separation of concerns: 関心の分離／round trip: ラウンドトリップ
+- 英数字と日本語の間に半角スペースを入れない（例：Claude Codeを使用、選択肢B）。
 
 ## 固定訳・概念
-- agentic loop: エージェンティックループ
+- agentic loop: エージェントループ
 - workflow: ワークフロー（workflow vs agent は、事前定義フローと自律的なエージェントを区別）
 - prompt chaining: プロンプトチェイニング
 - routing: ルーティング
@@ -13,24 +37,24 @@ CC英単語対策の「紛らわしいペア」とCCAR-F対策の付録用語集
 - subagent: サブエージェント
 - context window: コンテキストウィンドウ
 - context isolation: コンテキスト分離
-- context rot: コンテキスト腐敗
+- context rot: コンテキストの劣化
 - compaction: コンパクション
 - structured note-taking: 構造化ノート
 - just-in-time retrieval: ジャストインタイム検索
 - graceful degradation: 緩やかな劣化（部分的な失敗時も成功分で継続し、欠損を明示）
-- transient error / permanent error: 一時的エラー／恒久的エラー
+- transient error / permanent error: 一時的エラー／恒久的エラー（ガイドの分類は一時的エラー・検証エラー・ビジネスエラー・権限エラー）
 - exponential backoff: 指数バックオフ
 - circuit breaker: サーキットブレーカー
 - idempotency: べき等性
-- provenance: 来歴（出典・根拠の追跡可能性）
-- escalation: 人間・上位担当者へのエスカレーション／引き継ぎ
+- provenance: 出所（情報源・根拠の追跡可能性）
+- escalation: 人間の担当者・上位担当者へのエスカレーション
 - delegate: 委任（サブエージェント等へタスクを任せる）。escalationと混同しない。
 - human-in-the-loop gate: 人間の承認ゲート（不可逆・高影響操作に限定）
 - end-state evaluation: 末端結果評価
 - first-contact resolution: 初回解決率
-- tool use: ツール呼び出し／ツール利用（単なるツール所有と区別）
+- tool use: ツール使用（tool_use）／ツール呼び出し（tool call）。単なるツール所有と区別
 - structured output: 構造化出力
-- few-shot prompting: 少数例（few-shot）プロンプティング。判断基準・形式を例で示すこと。
+- few-shot prompting: few-shotプロンプティング。判断基準・形式を例で示すこと。
 - explicit criteria: 明示的基準
 - fail-closed: 検証・認可を確定できない場合に処理を許可しない（安全側に倒す）
 - validate: スキーマ・形式・ルールへの適合を検証する
@@ -68,7 +92,7 @@ CC英単語対策の「紛らわしいペア」とCCAR-F対策の付録用語集
 - 正答か誤答かの方向を示す訳語、特に「すべて／一部」「必ず／場合によって」「許可／拒否」「保存／破棄」を厳密にする。
 
 ## CCAR-F対策 用語集との統一
-- agentic loop: エージェンティックループ（「エージェントループ」と混在させない）
+- agentic loop: エージェントループ（「エージェンティックループ」と混在させない）
 - workflow vs agent: 事前定義されたワークフロー／動的に行動を選ぶエージェント
 - orchestrator-workers / evaluator-optimizer: オーケストレーター・ワーカー／評価者・最適化者
 - ACI (agent-computer interface): エージェントとツールの接点
@@ -84,5 +108,5 @@ CC英単語対策の「紛らわしいペア」とCCAR-F対策の付録用語集
 - nullable fields: null許容フィールド
 - validation-retry loop: 検証リトライループ（具体的な検証エラーを返し、上限付きで再試行）
 - Message Batches API / prompt caching / LLM-as-judge / multi-pass review: 製品・機能名は英語のまま保持（必要なら初出で短く説明）
-- escalation / handoff package: エスカレーション／引き継ぎパッケージ。確認済み事実・試行済みアクション・推奨する次の対応を含める
+- escalation / handoff summary: エスカレーション／ハンドオフサマリー。顧客ID・根本原因・返金額・推奨アクションなど、確認済み事実・試行済みアクション・推奨する次の対応を含める
 - end-state evaluation / first-contact resolution: 末端結果評価／初回解決率
