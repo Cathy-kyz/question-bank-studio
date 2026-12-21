@@ -17,6 +17,7 @@
     const state = { signedIn: false, email: "", syncing: false, lastSync: null, error: "" };
     let jwt = null;
     let jwtExp = 0;
+    let jwtSub = "";
     let timer = null;
 
     const emit = () => listeners.forEach((fn) => { try { fn({ enabled: enabled(), ...state }); } catch {} });
@@ -28,11 +29,8 @@
     const keyOf = (profile, bank, part) => [profile, bank, part].join(SEP);
     const splitKey = (key) => key.split(SEP);
 
-    const jwtExpiry = (token) => {
-      try {
-        const payload = JSON.parse(decodeURIComponent(escape(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
-        return payload.exp ? payload.exp * 1000 : 0;
-      } catch { return 0; }
+    const jwtPayload = (token) => {
+      try { return JSON.parse(decodeURIComponent(escape(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))) || {}; } catch { return {}; }
     };
 
     async function authFetch(path, init = {}) {
@@ -53,7 +51,9 @@
       if (!body?.user) { state.signedIn = false; state.email = ""; jwt = null; emit(); return false; }
       if (!token) throw fail("ログインはできましたがトークンを取得できません。Neon Auth の許可オリジン設定を確認してください。/ 已登录但拿不到令牌，请检查 Neon Auth 的允许来源设置。");
       jwt = token;
-      jwtExp = jwtExpiry(token);
+      const payload = jwtPayload(token);
+      jwtExp = payload.exp ? payload.exp * 1000 : 0;
+      jwtSub = String(payload.sub || "");
       state.signedIn = true;
       state.email = body.user.email || "";
       state.error = "";
@@ -121,11 +121,12 @@
     async function flush() {
       const meta = readMeta();
       if (!meta.dirty.length) return 0;
+      await token();
       const data = readData();
       const sent = meta.dirty.slice();
       const rows = sent.map((key) => {
         const [profile, bank, part] = splitKey(key);
-        return { profile_id: profile, bank_id: bank, part, value: data[profile]?.[bank]?.[part] ?? null, updated_at: new Date(meta.ts[key] || now()).toISOString() };
+        return { user_id: jwtSub, profile_id: profile, bank_id: bank, part, value: data[profile]?.[bank]?.[part] ?? null, updated_at: new Date(meta.ts[key] || now()).toISOString() };
       });
       await dataFetch("?on_conflict=user_id,profile_id,bank_id,part", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) });
       const after = readMeta();

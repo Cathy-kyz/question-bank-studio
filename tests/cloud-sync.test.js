@@ -34,7 +34,7 @@ function fakeServer(clock) {
       if ((init.method || "GET") === "POST") {
         log.upserts += 1;
         assert.equal(u.searchParams.get("on_conflict"), "user_id,profile_id,bank_id,part");
-        JSON.parse(init.body).forEach((r) => rows.set([r.profile_id, r.bank_id, r.part].join("|"), r));
+        JSON.parse(init.body).forEach((r) => { assert.equal(r.user_id, sub, "rows must carry the signed-in user id"); rows.set([r.profile_id, r.bank_id, r.part].join("|"), r); });
         return new Response(null, { status: 201 });
       }
       return json([...rows.values()]);
