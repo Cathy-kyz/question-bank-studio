@@ -1,5 +1,8 @@
 // Neon の接続先 URL を入れるとクラウド同期が有効になります。空のままなら、これまでどおりブラウザー内だけに保存します。
 // どちらも公開してよい URL です（パスワードや API キーは入れないでください）。
-//   authUrl    : Neon Console > Auth の「Auth URL」。例 https://ep-xxx.neonauth.<region>.aws.neon.tech/neondb/auth
-//   dataApiUrl : Neon Console > Data API の URL（末尾は /rest/v1）。例 https://ep-xxx.apirest.<region>.aws.neon.tech/neondb/rest/v1
-window.CLOUD_CONFIG = { authUrl: "", dataApiUrl: "" };
+//   authUrl    : Neon Console > Better Auth > Configure Auth の Auth Base URL
+//   dataApiUrl : Neon Console > Data API の URL（末尾は /rest/v1）
+window.CLOUD_CONFIG = {
+  authUrl: "https://ep-muddy-surf-bikjz6mg.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth",
+  dataApiUrl: "https://ep-muddy-surf-bikjz6mg.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1"
+};
