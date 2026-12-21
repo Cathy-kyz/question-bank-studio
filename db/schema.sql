@@ -19,4 +19,6 @@ create policy "own rows" on public.user_progress
   using ((select auth.user_id()) = user_id)
   with check ((select auth.user_id()) = user_id);
 
+-- Data API needs USAGE on the schema as well as table privileges; without it every request returns 403.
+grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.user_progress to authenticated;
