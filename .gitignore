@@ -1,0 +1,4 @@
+# JLPT N2 past-exam banks are imported by each user locally and are not distributed in this repo.
+banks/n2-*/
+banks/manifest.js
+samples/*.json
