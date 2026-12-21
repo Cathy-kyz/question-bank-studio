@@ -95,7 +95,12 @@
           headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json", ...(init.headers || {}) }
         });
       } catch { throw fail("ネットワークに接続できません。/ 无法连接网络。"); }
-      if (!res.ok) throw fail(`同期に失敗しました (${res.status})。/ 同步失败 (${res.status})。`);
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        let detail = "";
+        try { const body = JSON.parse(text); detail = body.message || body.hint || body.code || ""; } catch { detail = text.slice(0, 160); }
+        throw fail(`同期に失敗しました (${res.status})${detail ? `: ${detail}` : ""}。/ 同步失败 (${res.status})${detail ? `: ${detail}` : ""}。`);
+      }
       return res;
     }
 
