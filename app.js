@@ -253,6 +253,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     if (value == null) delete data[state.profileId][state.bankId][part];
     else data[state.profileId][state.bankId][part] = value;
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    window.CloudSync?.noteWrite(state.profileId, state.bankId, part);
   };
   const stats = () => readPart("stats", {});
   const wrongBook = () => readPart("wrongBook", {});
@@ -1108,5 +1109,6 @@ const BUILTIN_DOMAINS = DOMAINS;
     setLanguage(state.language);
   }
 
+  window.QuizApp = { refreshIfIdle: () => { if (!state.session) renderDashboard(); } };
   boot();
 })();

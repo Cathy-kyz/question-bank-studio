@@ -87,6 +87,21 @@ N2問題集では、解答資料と設問の正答が一致しない問題26、�
 
 CCAR-F問題集の翻訳データは `banks/ccar-f-foundations/translations/` 内の分割JSON、統合版は `banks/ccar-f-foundations/translation-bank.js` です。翻訳を作り直す場合は `tools/build_translation_bank.py` を実行してください。
 
+## クラウド同期（Neon）
+
+複数の端末・友人と使うためのオプション機能です。設定しなければ、これまでどおりブラウザー内だけに保存します。
+
+1. Neon でプロジェクトを作り、Console の Data API で「Use Neon Auth」にチェックを入れて有効にします。
+2. SQL Editor で `db/schema.sql` を実行します（`user_progress` テーブルと、自分の行だけ読み書きできる RLS ポリシーを作ります）。
+3. `cloud-config.js` に Auth の URL と Data API の URL（末尾 `/rest/v1`）を入れます。どちらも公開して構いません。
+4. Neon Auth 側で、このアプリを公開する URL（GitHub Pages のオリジンなど）を許可オリジンに追加します。
+5. 画面右上の ☁ から登録・ログインすると、進捗（錯題本・正答履歴・お気に入り・最高点・中断保存）が同期されます。
+
+- 競合は項目ごとに「新しい方が勝つ」です。同期前のローカルデータが置き換わるときは `ccarf-data-prepull-backup` に1回分を退避します。
+- 問題集の本文は同期しません。各自が取り込んだ問題集はその人のブラウザー内にだけ残ります。
+- ローカルで問題集やプロフィールを削除しても、クラウド側のデータは消えません。
+- 動作確認: `node tests/cloud-sync.test.js`（Neon の代わりに偽サーバーを使うテストです）。
+
 ## GitHub Pages で公開する
 
 1. リポジトリの Settings → Pages で、Source を「Deploy from a branch」、Branch を `main`（または使うブランチ）・`/ (root)` にします。
