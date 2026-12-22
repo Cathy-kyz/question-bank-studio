@@ -59,11 +59,33 @@
   sync.onChange(render);
   render({ enabled: true, ...sync.state });
 
+  // Banks the user stored in the cloud appear on every signed-in device without a manual step.
+  const SKIP_KEY = "ccarf-cloud-skip";
+  const pullBanks = async () => {
+    try {
+      const skip = new Set(JSON.parse(localStorage.getItem(SKIP_KEY) || "[]"));
+      const rows = (await sync.rest("/user_banks?select=bank_key,name,data")) || [];
+      const have = new Set(window.QuizApp?.bankNames?.() || []);
+      const nameKey = (bank) => (bank.name && typeof bank.name === "object" ? bank.name.ja || bank.name.en || bank.name.zh : bank.name);
+      let added = 0;
+      for (const row of rows) {
+        try {
+          const bank = window.BankStore.normalizeBank(row.data, `${row.name}.json`);
+          const key = nameKey(bank);
+          if (have.has(key) || skip.has(key)) continue;
+          await window.BankStore.saveImportedBank(bank);
+          have.add(key); added += 1;
+        } catch { /* skip a bank that cannot be read */ }
+      }
+      if (added) await window.QuizApp?.reloadBanks();
+    } catch { /* the bank tables may not exist; sync of progress still works */ }
+  };
   const run = async (task) => {
     try {
       const result = await task();
       if (result?.pulled) window.QuizApp?.refreshIfIdle();
     } catch { /* the error text is already shown by onChange */ }
+    if (sync.state.signedIn) await pullBanks();
   };
   const credentials = () => [$("cloud-email").value.trim(), $("cloud-password").value];
   button.addEventListener("click", () => dialog.showModal());

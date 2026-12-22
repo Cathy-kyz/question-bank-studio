@@ -338,6 +338,8 @@
 
   async function deleteBank(id) {
     if (!window.confirm(t("deleteConfirm"))) return;
+    let removedName = "";
+    try { const found = (await loadImportedBanks()).find((item) => item.id === id); removedName = found ? (typeof found.name === "object" ? found.name.ja || found.name.en || found.name.zh : found.name) : ""; } catch {}
     try {
       await removeImportedBank(id);
     } catch {
@@ -345,6 +347,7 @@
       return renderPreview();
     }
     purgeBankProgress(id);
+    try { const skip = new Set(JSON.parse(localStorage.getItem("ccarf-cloud-skip") || "[]")); if (removedName) skip.add(removedName); localStorage.setItem("ccarf-cloud-skip", JSON.stringify([...skip])); } catch {}
     if (localStorage.getItem(BANK_KEY) === id) localStorage.removeItem(BANK_KEY);
     notice = null;
     renderSaved();
@@ -406,6 +409,7 @@
       applyStaticText();
       pending = normalizeBank(raw, fileName, {});
       pendingRaw = raw;
+      try { const nm = typeof pending.name === "object" ? pending.name.ja || pending.name.en || pending.name.zh : pending.name; const skip = JSON.parse(localStorage.getItem("ccarf-cloud-skip") || "[]").filter((x) => x !== nm); localStorage.setItem("ccarf-cloud-skip", JSON.stringify(skip)); } catch {}
       await saveBank();
     },
     setNotice(text, error) { notice = { text, error: Boolean(error) }; renderPreview(); },

@@ -1234,6 +1234,22 @@ const BUILTIN_DOMAINS = DOMAINS;
     setLanguage(state.language);
   }
 
-  window.QuizApp = { refreshIfIdle: () => { if (!state.session) { migrateToTopics(); renderDashboard(); } } };
+  const bankNameKey = (item) => (item.name && typeof item.name === "object" ? item.name.ja || item.name.en || item.name.zh : item.name) || item.id;
+  // Re-read imported banks (for example after banks were pulled from the cloud) without losing the active bank.
+  async function reloadBanks() {
+    let imported = [];
+    try { imported = await loadImportedBanks(); } catch { return; }
+    const activeId = state.bankId;
+    banks = [builtinBank(), ...n2BuiltinBanks(), ...jtestBuiltinBanks(), ...imported].filter(Boolean);
+    migrateToTopics();
+    const keep = banks.find((item) => item.id === activeId) || banks[0];
+    if (!state.session) { activate(keep); renderDashboard(); }
+  }
+
+  window.QuizApp = {
+    refreshIfIdle: () => { if (!state.session) { migrateToTopics(); renderDashboard(); } },
+    bankNames: () => banks.map((item) => bankNameKey(item)),
+    reloadBanks
+  };
   boot();
 })();
