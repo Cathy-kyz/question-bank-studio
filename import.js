@@ -47,7 +47,8 @@
     { field: "questions[].prompt", req: "required", desc: { ja: "問題文。文字列、または en / ja / zh のオブジェクト。en は必須。", en: "Question text. A string, or an object with en / ja / zh. en is required.", zh: "题干。字符串，或 en / ja / zh 对象。en 必填。" } },
     { field: "questions[].options", req: "required", desc: { ja: "選択肢の配列（2つ以上）。各要素は文字列、または en / ja / zh のオブジェクト。", en: "Array of choices (at least 2). Each item is a string, or an object with en / ja / zh.", zh: "选项数组（至少 2 个）。每项为字符串，或 en / ja / zh 对象。" } },
     { field: "questions[].answer", req: "required", desc: { ja: "正解。\"A\"、\"B\" などの文字、または 0 から始まる番号（0 は最初の選択肢）。", en: "Correct choice: a letter such as \"A\" or \"B\", or a 0-based index (0 is the first choice).", zh: "正确答案：\"A\"、\"B\" 等字母，或从 0 开始的序号（0 为第一个选项）。" } },
-    { field: "questions[].explanation", req: "optional", desc: { ja: "解説。文字列、または en / ja / zh のオブジェクト。", en: "Explanation. A string, or an object with en / ja / zh.", zh: "解析。字符串，或 en / ja / zh 对象。" } }
+    { field: "questions[].explanation", req: "optional", desc: { ja: "解説。文字列、または en / ja / zh のオブジェクト。", en: "Explanation. A string, or an object with en / ja / zh.", zh: "解析。字符串，或 en / ja / zh 对象。" } },
+    { field: "questions[].tags", req: "optional", desc: { ja: "知識点タグの配列（最大5個）。弱点分析と自動出題に使います。", en: "Array of knowledge-point tags (up to 5), used by the weak-point analysis.", zh: "知识点标签数组（最多 5 个），用于薄弱点分析和自动出题。" } }
   ];
 
   const T = {

@@ -587,3 +587,13 @@ body { -webkit-tap-highlight-color: transparent; }
 .topic-field { margin: 4px 0 12px; }
 .text-input { width: 100%; max-width: 360px; padding: 8px 10px; border: 1px solid var(--line, #d9dcec); border-radius: 8px; font: inherit; background: transparent; color: inherit; }
 .saved-topic { margin: 14px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; opacity: .7; }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.weak-list { display: grid; gap: 10px; margin-top: 14px; }
+.weak-row { display: grid; grid-template-columns: minmax(120px, 1.4fr) 2fr 44px auto; align-items: center; gap: 12px; }
+.weak-name { display: grid; gap: 2px; min-width: 0; }
+.weak-name small { color: #666a7b; font-size: 11px; }
+.weak-bar { height: 8px; border-radius: 8px; background: #ececf4; overflow: hidden; }
+.weak-fill { height: 100%; background: var(--red, #c0392b); }
+.weak-pct { font-size: 12px; font-weight: 700; text-align: right; }
+@media (max-width: 640px) { .weak-row { grid-template-columns: 1fr 44px; } .weak-bar { grid-column: 1 / 2; } .weak-row .btn { grid-column: 1 / 3; } }

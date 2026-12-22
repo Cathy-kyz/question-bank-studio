@@ -115,6 +115,10 @@
   };
   const pad2 = (value) => (/^\d+$/.test(String(value)) ? String(value).padStart(2, "0") : String(value));
   const plainString = (value) => (typeof value === "string" ? value : "");
+  // Optional knowledge-point tags: up to 5 short strings per question, used by the weak-point analysis.
+  const cleanTags = (value) => Array.isArray(value)
+    ? [...new Set(value.map((tag) => (typeof tag === "string" ? tag.trim().slice(0, 40) : "")).filter(Boolean))].slice(0, 5)
+    : [];
   // {漢字|よみ} becomes ruby; （注１） becomes a superscript unless the line starts with it (footnote lines).
   const n2Markup = (value) => plainString(value)
     .replace(/\{([^{}|]+)\|([^{}|]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>")
@@ -217,6 +221,7 @@
               answer,
               explanation: { en: explanation, ja: explanation },
               explanationSource: explanation,
+              tags: cleanTags(item.tags),
               scoreSection: meta.scoreSection,
               scoreWeight: points
             };
@@ -308,7 +313,8 @@
         prompt,
         options,
         answer,
-        explanation: localized(item.explanation) || { en: "" }
+        explanation: localized(item.explanation) || { en: "" },
+        tags: cleanTags(item.tags)
       };
     });
     const labels = new Map();

@@ -59,7 +59,7 @@ const BUILTIN_DOMAINS = DOMAINS;
       examSizeLabel: "Questions in this mock exam", wrongBook: "Wrong-answer notebook", wrongBookCount: "questions to review", startWrongBook: "Practice wrong answers", clearWrongBook: "Clear notebook", clearWrongConfirm: "Clear all saved wrong answers?", wrongBookEmpty: "No saved mistakes yet. Incorrect answers from study and mock exams will appear here.", removeWrongQuestion: "Remove", wrongProgress: "{count}/3 correct",
       exitSessionTitle: "Leave this question set?", exitSessionMessage: "Save your progress to continue later, discard it, or stay here.", saveAndExit: "Save and exit", discardAndExit: "Don't save", stayHere: "Stay in this set", pause: "Pause", resume: "Resume", pausedTitle: "Exam paused", pausedMessage: "The timer is stopped and the questions are hidden. Resume when you are ready.", savedProgress: "Saved progress", continueSession: "Continue", discardSaved: "Discard saved progress", discardSavedConfirm: "Discard the saved question-set progress?", overwriteSavedConfirm: "Starting a new set will replace your saved progress. Continue?",
       best: "Mock-exam best", noScore: "No score yet", disclaimer: "The 144 source questions, choices, and explanations are available in English, Japanese, and Simplified Chinese.", missingTranslation: { ja: "日本語訳は未登録です。英語原文を表示します。", zh: "尚未提供中文翻译，以下显示英文原文。" },
-      practice: "Study mode", mock: "Mock exam", wrongMode: "Wrong-answer practice", backHome: "Study home", question: "Question", of: "of", check: "Check answer", next: "Next question", previous: "Previous", finish: "View results", correct: "Correct", incorrect: "Incorrect", answer: "Answer", unanswered: "Not answered", finishConfirm: "Some questions are unanswered. Submit for scoring now?", endConfirm: "End the session and score it now?", resultTitle: "Your results", scoreLabel: "Score", pass: "PASS · 720 points required", fail: "NOT PASSED · 720 points required", correctCount: "correct", review: "Review answers", retry: "Try again", home: "Back to home", completed: "completed", remaining: "Time remaining", timeUp: "Time is up. Your answers have been scored.", total: "Total", strong: "Excellent work. Review the reasoning to reinforce your judgment.", good: "Good progress. Review the explanations for missed domains.", keepGoing: "Review the explanations, then try these scenarios again.", questionMap: "Question navigator", explanation: "Explanation", selected: "Your answer", correctOption: "Correct option", scoreSaved: "New mock-exam best", restartNotice: "Start a new session? Current progress will not be saved.", practiceProgress: "Practice progress", practiceProgressIntro: "Answered questions stay marked across all domains.", answeredLabel: "answered", accuracyLabel: "Accuracy", clearPractice: "Clear practice record", clearPracticeConfirm: "Clear all practice records? Marks on every question will be removed. The wrong-answer notebook is not affected.", practicedMark: "Answered", lastCorrect: "last correct", lastWrong: "last incorrect", favorite: "Favorite", favorited: "Favorited", favoritesHeading: "Favorites", favoritesCount: "saved questions", startFavorites: "Practice favorites", favoritesEmpty: "No favorites yet. Tap ☆ Favorite on any question to save it here.", favoritesMode: "Favorites practice", openList: "Open →", mockDomainNote: "Questions are drawn from the domain selected above.", scenarioExamNote: "Real exam format: 4 of the 6 scenarios are drawn at random, with 15 questions each (60 total, 120 minutes). Mistakes feed the wrong-answer notebook as usual.", scenarioLabel: "Scenario", wrongTimes: "Wrong {n}×", correctTimes: "Correct {n}/3", nextScenario: "Next scenario", scenarioStepOf: "Scenario {n} of {total}",
+      practice: "Study mode", mock: "Mock exam", wrongMode: "Wrong-answer practice", weakHeading: "Weak points", weakCount: "weak tags", weakIntro: "Ranked by your first-attempt misses and open wrong answers, per knowledge-point tag. Shared across the whole topic.", weakStart: "Practice weak points", weakEmpty: "No weak points yet. Answer some tagged questions and they will show up here.", weakNoTags: "No tagged questions in this topic yet. Add a \"tags\" array to questions when importing.", weakMode: "Weak-point practice", weakRow: "{c}/{a} correct", weakOpen: "{n} to review", weakTag: "Practice this tag", weakTags: "Tags", backHome: "Study home", question: "Question", of: "of", check: "Check answer", next: "Next question", previous: "Previous", finish: "View results", correct: "Correct", incorrect: "Incorrect", answer: "Answer", unanswered: "Not answered", finishConfirm: "Some questions are unanswered. Submit for scoring now?", endConfirm: "End the session and score it now?", resultTitle: "Your results", scoreLabel: "Score", pass: "PASS · 720 points required", fail: "NOT PASSED · 720 points required", correctCount: "correct", review: "Review answers", retry: "Try again", home: "Back to home", completed: "completed", remaining: "Time remaining", timeUp: "Time is up. Your answers have been scored.", total: "Total", strong: "Excellent work. Review the reasoning to reinforce your judgment.", good: "Good progress. Review the explanations for missed domains.", keepGoing: "Review the explanations, then try these scenarios again.", questionMap: "Question navigator", explanation: "Explanation", selected: "Your answer", correctOption: "Correct option", scoreSaved: "New mock-exam best", restartNotice: "Start a new session? Current progress will not be saved.", practiceProgress: "Practice progress", practiceProgressIntro: "Answered questions stay marked across all domains.", answeredLabel: "answered", accuracyLabel: "Accuracy", clearPractice: "Clear practice record", clearPracticeConfirm: "Clear all practice records? Marks on every question will be removed. The wrong-answer notebook is not affected.", practicedMark: "Answered", lastCorrect: "last correct", lastWrong: "last incorrect", favorite: "Favorite", favorited: "Favorited", favoritesHeading: "Favorites", favoritesCount: "saved questions", startFavorites: "Practice favorites", favoritesEmpty: "No favorites yet. Tap ☆ Favorite on any question to save it here.", favoritesMode: "Favorites practice", openList: "Open →", mockDomainNote: "Questions are drawn from the domain selected above.", scenarioExamNote: "Real exam format: 4 of the 6 scenarios are drawn at random, with 15 questions each (60 total, 120 minutes). Mistakes feed the wrong-answer notebook as usual.", scenarioLabel: "Scenario", wrongTimes: "Wrong {n}×", correctTimes: "Correct {n}/3", nextScenario: "Next scenario", scenarioStepOf: "Scenario {n} of {total}",
       profileLabel: "Profile", profileHint: "Each profile keeps its own progress, wrong-answer notebook, favorites and best scores.", addProfile: "+ Add", deleteProfile: "Delete", defaultProfile: "Default", newProfilePrompt: "Name for the new profile", deleteProfileConfirm: "Delete the profile \"{name}\" and all of its saved progress? This cannot be undone.",
       bankLabel: "Question bank", topicLabel: "Topic", sharedInTopic: "shared by every bank in “{topic}”", importBank: "Import JSON", deleteBank: "Delete bank", bankHint: "Imported banks are stored in this browser. Progress is kept separately for each bank.", importDone: "Imported {count} questions.", importFailed: "Import failed:", deleteBankConfirm: "Delete this question bank and all progress saved for it?", storageUnavailable: "This browser cannot store imported question banks."
     },
@@ -76,7 +76,7 @@ const BUILTIN_DOMAINS = DOMAINS;
       studyHint: "回答ごとに正解と解説を確認", examHint: "時間制限あり・1000点満点・720点で合格",
       exitSessionTitle: "問題セットを終了しますか？", exitSessionMessage: "進捗を保存して後で続ける、保存せずに終了する、または練習に戻ることができます。", saveAndExit: "保存して終了", discardAndExit: "保存しない", stayHere: "続ける", pause: "一時停止", resume: "再開", pausedTitle: "試験を一時停止中", pausedMessage: "タイマーは停止しており、問題は非表示です。準備ができたら再開してください。", savedProgress: "保存した進捗", continueSession: "続きから再開", discardSaved: "保存データを削除", discardSavedConfirm: "保存した問題セットの進捗を削除しますか？", overwriteSavedConfirm: "新しい問題セットを始めると、保存した進捗は上書きされます。続けますか？",
       best: "模擬テスト最高点", noScore: "未記録", disclaimer: "ユーザー提供の144問について、問題文・選択肢・解説を英語・日本語・簡体字中国語で収録しています。", missingTranslation: { ja: "日本語訳は未登録です。英語原文を表示します。", zh: "中国語訳は未登録です。英語原文を表示します。" },
-      practice: "学習モード", mock: "模擬テスト", wrongMode: "間違い問題の復習", backHome: "学習ホーム", question: "問題", of: "/", check: "回答を確認", next: "次の問題", previous: "前へ", finish: "結果を見る", correct: "正解です", incorrect: "不正解です", answer: "正解", unanswered: "未回答", finishConfirm: "未回答の問題があります。このまま採点しますか？", endConfirm: "テストを終了して採点しますか？", resultTitle: "今回の結果", scoreLabel: "得点", pass: "合格（720点以上）", fail: "不合格（合格基準：720点）", correctCount: "正解", review: "振り返り", retry: "もう一度挑戦", home: "ホームに戻る", completed: "完了", remaining: "残り時間", timeUp: "時間終了です。回答を採点しました。", min: "分", total: "合計", strong: "素晴らしい結果です。判断の根拠も確認して定着させましょう。", good: "順調です。間違えた領域の解説を確認しましょう。", keepGoing: "解説を読み、もう一度シナリオに挑戦しましょう。", questionMap: "問題一覧", explanation: "解説", selected: "あなたの回答", correctOption: "正解の選択肢", scoreSaved: "模擬テストの自己ベストを更新", restartNotice: "新しい問題セットを開始しますか？現在の進捗は保存されません。", practiceProgress: "学習の進捗", practiceProgressIntro: "回答済みの問題は、領域を切り替えても印が残ります。", answeredLabel: "回答済み", accuracyLabel: "正答率", clearPractice: "回答記録を消去", clearPracticeConfirm: "すべての回答記録を消去しますか？全問題の印が消えます。間違い問題ノートは変わりません。", practicedMark: "回答済み", lastCorrect: "前回正解", lastWrong: "前回不正解", favorite: "お気に入り", favorited: "お気に入り済み", favoritesHeading: "お気に入り", favoritesCount: "問を保存", startFavorites: "お気に入りを練習", favoritesEmpty: "まだお気に入りはありません。問題の「お気に入り」を押すとここに保存されます。", favoritesMode: "お気に入りの練習", openList: "開く →", mockDomainNote: "問題は上で選んだ領域から抽出されます。", scenarioExamNote: "本番形式：6つのシナリオから4つをランダムに選び、各15問（計60問・120分）を出題します。間違えた問題は通常どおり間違い問題ノートに保存されます。", scenarioLabel: "シナリオ", wrongTimes: "不正解 {n}回", correctTimes: "正解 {n}/3回", nextScenario: "次のシナリオへ", scenarioStepOf: "シナリオ {n} / {total}",
+      practice: "学習モード", mock: "模擬テスト", wrongMode: "間違い問題の復習", weakHeading: "弱点分析", weakCount: "個の弱点タグ", weakIntro: "知識点タグごとに、初回の間違いと未解決の間違いが多い順に並べています。主題内のすべての問題集をまとめて集計します。", weakStart: "弱点を練習する", weakEmpty: "まだ弱点はありません。タグ付きの問題に回答すると、ここに表示されます。", weakNoTags: "この主題には、タグ付きの問題がまだありません。取り込み時に問題へ \"tags\" 配列を付けてください。", weakMode: "弱点の練習", weakRow: "{c}/{a} 正解", weakOpen: "要復習 {n}問", weakTag: "このタグを練習", weakTags: "タグ", backHome: "学習ホーム", question: "問題", of: "/", check: "回答を確認", next: "次の問題", previous: "前へ", finish: "結果を見る", correct: "正解です", incorrect: "不正解です", answer: "正解", unanswered: "未回答", finishConfirm: "未回答の問題があります。このまま採点しますか？", endConfirm: "テストを終了して採点しますか？", resultTitle: "今回の結果", scoreLabel: "得点", pass: "合格（720点以上）", fail: "不合格（合格基準：720点）", correctCount: "正解", review: "振り返り", retry: "もう一度挑戦", home: "ホームに戻る", completed: "完了", remaining: "残り時間", timeUp: "時間終了です。回答を採点しました。", min: "分", total: "合計", strong: "素晴らしい結果です。判断の根拠も確認して定着させましょう。", good: "順調です。間違えた領域の解説を確認しましょう。", keepGoing: "解説を読み、もう一度シナリオに挑戦しましょう。", questionMap: "問題一覧", explanation: "解説", selected: "あなたの回答", correctOption: "正解の選択肢", scoreSaved: "模擬テストの自己ベストを更新", restartNotice: "新しい問題セットを開始しますか？現在の進捗は保存されません。", practiceProgress: "学習の進捗", practiceProgressIntro: "回答済みの問題は、領域を切り替えても印が残ります。", answeredLabel: "回答済み", accuracyLabel: "正答率", clearPractice: "回答記録を消去", clearPracticeConfirm: "すべての回答記録を消去しますか？全問題の印が消えます。間違い問題ノートは変わりません。", practicedMark: "回答済み", lastCorrect: "前回正解", lastWrong: "前回不正解", favorite: "お気に入り", favorited: "お気に入り済み", favoritesHeading: "お気に入り", favoritesCount: "問を保存", startFavorites: "お気に入りを練習", favoritesEmpty: "まだお気に入りはありません。問題の「お気に入り」を押すとここに保存されます。", favoritesMode: "お気に入りの練習", openList: "開く →", mockDomainNote: "問題は上で選んだ領域から抽出されます。", scenarioExamNote: "本番形式：6つのシナリオから4つをランダムに選び、各15問（計60問・120分）を出題します。間違えた問題は通常どおり間違い問題ノートに保存されます。", scenarioLabel: "シナリオ", wrongTimes: "不正解 {n}回", correctTimes: "正解 {n}/3回", nextScenario: "次のシナリオへ", scenarioStepOf: "シナリオ {n} / {total}",
       profileLabel: "利用者", profileHint: "利用者ごとに、進捗・間違い問題ノート・お気に入り・模擬テストの最高点を別々に保存します。", addProfile: "追加", deleteProfile: "削除", defaultProfile: "既定", newProfilePrompt: "新しい利用者の名前", deleteProfileConfirm: "利用者「{name}」と、その保存済みの進捗をすべて削除しますか？元に戻せません。",
       bankLabel: "問題集", topicLabel: "主題", sharedInTopic: "「{topic}」の全問題集で共通", importBank: "JSONを取り込む", deleteBank: "問題集を削除", bankHint: "取り込んだ問題集はこのブラウザーに保存されます。問題集ごとに進捗を分けて保存します。", importDone: "{count}問を取り込みました。", importFailed: "取り込みに失敗しました：", deleteBankConfirm: "この問題集と、問題集ごとに保存された進捗をすべて削除しますか？", storageUnavailable: "このブラウザーでは取り込んだ問題集を保存できません。"
     },
@@ -93,7 +93,7 @@ const BUILTIN_DOMAINS = DOMAINS;
       studyHint: "每题作答后查看答案与解析", examHint: "限时作答 · 满分 1000 分 · 720 分合格",
       exitSessionTitle: "要离开当前题组吗？", exitSessionMessage: "可以保存进度以便稍后继续，也可以不保存直接退出，或留在当前题组。", saveAndExit: "保存并退出", discardAndExit: "不保存", stayHere: "继续练习", pause: "暂停", resume: "继续", pausedTitle: "考试已暂停", pausedMessage: "倒计时已停止，题目已隐藏。准备好后点击继续。", savedProgress: "已保存的进度", continueSession: "继续上次练习", discardSaved: "删除已保存进度", discardSavedConfirm: "确定删除已保存的答题进度吗？", overwriteSavedConfirm: "开始新的题组会覆盖已保存的进度，确定继续吗？",
       best: "模拟测试最高分", noScore: "暂无记录", disclaimer: "已为用户提供的 144 道题目收录英文、日语和简体中文版本，包含题干、选项和解析。", missingTranslation: { ja: "尚未提供日语翻译，以下显示英文原文。", zh: "尚未提供中文翻译，以下显示英文原文。" },
-      practice: "学习模式", mock: "模拟测试", wrongMode: "错题复习", backHome: "学习主页", question: "题目", of: "/", check: "查看答案", next: "下一题", previous: "上一题", finish: "查看结果", correct: "回答正确", incorrect: "回答错误", answer: "正确答案", unanswered: "未作答", finishConfirm: "仍有未作答题目。要现在评分吗？", endConfirm: "要结束测试并评分吗？", resultTitle: "本次结果", scoreLabel: "得分", pass: "合格（720 分及以上）", fail: "未合格（合格线：720 分）", correctCount: "正确", review: "答题回顾", retry: "再试一次", home: "返回主页", completed: "已完成", remaining: "剩余时间", timeUp: "时间到，已对答案评分。", total: "共计", strong: "表现出色！请再回顾判断依据，巩固理解。", good: "进展不错。建议查看答错领域的解析。", keepGoing: "阅读解析后，再次挑战这些场景题。", questionMap: "题目导航", explanation: "解析", selected: "你的答案", correctOption: "正确选项", scoreSaved: "刷新了模拟测试最高分", restartNotice: "开始新题组？当前进度不会保存。", practiceProgress: "做题进度", practiceProgressIntro: "做过的题会一直打上标记，切换领域也不会丢失。", answeredLabel: "已做", accuracyLabel: "正确率", clearPractice: "清空做题记录", clearPracticeConfirm: "确定清空所有做题记录吗？所有题目的标记都会消失。错题本不受影响。", practicedMark: "已做", lastCorrect: "上次答对", lastWrong: "上次答错", favorite: "收藏", favorited: "已收藏", favoritesHeading: "收藏夹", favoritesCount: "道题已收藏", startFavorites: "练习收藏", favoritesEmpty: "还没有收藏。在题目上点击“收藏”即可保存到这里。", favoritesMode: "收藏练习", openList: "打开 →", mockDomainNote: "题目从上方选择的领域中抽取。", scenarioExamNote: "仿真考试格式：从 6 个场景中随机抽取 4 个，每个场景 15 题（共 60 题，限时 120 分钟）。答错的题目照常进入错题本。", scenarioLabel: "场景", wrongTimes: "答错 {n} 次", correctTimes: "答对 {n}/3 次", nextScenario: "下一个场景", scenarioStepOf: "场景 {n} / {total}",
+      practice: "学习模式", mock: "模拟测试", wrongMode: "错题复习", weakHeading: "薄弱点分析", weakCount: "个薄弱标签", weakIntro: "按知识点标签统计：首次答错和错题本里未解决的题越多越靠前。汇总同一主题下所有题库。", weakStart: "练习薄弱点", weakEmpty: "还没有薄弱点。做一些带标签的题目后，这里会显示。", weakNoTags: "这个主题下还没有带标签的题。导入时给题目加上 \"tags\" 数组即可。", weakMode: "薄弱点练习", weakRow: "答对 {c}/{a}", weakOpen: "待复习 {n} 题", weakTag: "练习此标签", weakTags: "标签", backHome: "学习主页", question: "题目", of: "/", check: "查看答案", next: "下一题", previous: "上一题", finish: "查看结果", correct: "回答正确", incorrect: "回答错误", answer: "正确答案", unanswered: "未作答", finishConfirm: "仍有未作答题目。要现在评分吗？", endConfirm: "要结束测试并评分吗？", resultTitle: "本次结果", scoreLabel: "得分", pass: "合格（720 分及以上）", fail: "未合格（合格线：720 分）", correctCount: "正确", review: "答题回顾", retry: "再试一次", home: "返回主页", completed: "已完成", remaining: "剩余时间", timeUp: "时间到，已对答案评分。", total: "共计", strong: "表现出色！请再回顾判断依据，巩固理解。", good: "进展不错。建议查看答错领域的解析。", keepGoing: "阅读解析后，再次挑战这些场景题。", questionMap: "题目导航", explanation: "解析", selected: "你的答案", correctOption: "正确选项", scoreSaved: "刷新了模拟测试最高分", restartNotice: "开始新题组？当前进度不会保存。", practiceProgress: "做题进度", practiceProgressIntro: "做过的题会一直打上标记，切换领域也不会丢失。", answeredLabel: "已做", accuracyLabel: "正确率", clearPractice: "清空做题记录", clearPracticeConfirm: "确定清空所有做题记录吗？所有题目的标记都会消失。错题本不受影响。", practicedMark: "已做", lastCorrect: "上次答对", lastWrong: "上次答错", favorite: "收藏", favorited: "已收藏", favoritesHeading: "收藏夹", favoritesCount: "道题已收藏", startFavorites: "练习收藏", favoritesEmpty: "还没有收藏。在题目上点击“收藏”即可保存到这里。", favoritesMode: "收藏练习", openList: "打开 →", mockDomainNote: "题目从上方选择的领域中抽取。", scenarioExamNote: "仿真考试格式：从 6 个场景中随机抽取 4 个，每个场景 15 题（共 60 题，限时 120 分钟）。答错的题目照常进入错题本。", scenarioLabel: "场景", wrongTimes: "答错 {n} 次", correctTimes: "答对 {n}/3 次", nextScenario: "下一个场景", scenarioStepOf: "场景 {n} / {total}",
       profileLabel: "用户", profileHint: "每位用户的做题进度、错题本、收藏和模拟测试最高分各自独立保存。", addProfile: "新增", deleteProfile: "删除", defaultProfile: "默认", newProfilePrompt: "新用户的名称", deleteProfileConfirm: "确定删除用户「{name}」及其全部已保存的进度吗？此操作无法撤销。",
       bankLabel: "题库", topicLabel: "主题", sharedInTopic: "「{topic}」下所有题库共用", importBank: "导入 JSON", deleteBank: "删除题库", bankHint: "导入的题库保存在此浏览器中，每个题库的进度分开保存。", importDone: "已导入 {count} 道题目。", importFailed: "导入失败：", deleteBankConfirm: "确定删除此题库及其全部做题数据吗？", storageUnavailable: "当前浏览器无法保存导入的题库。"
     }
@@ -344,7 +344,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     saveFavorites(saved);
     refreshCollection();
   };
-  const isUnsavedMode = (mode) => mode === "wrongbook" || mode === "favorites";
+  const isUnsavedMode = (mode) => mode === "wrongbook" || mode === "favorites" || mode === "weak";
   const recordAnswer = (question, selected, mode) => {
     // The practice record holds only the first attempt, so accuracy stays honest.
     // Re-answering in the wrong-answer notebook only updates the notebook, never this record.
@@ -383,7 +383,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     const saved = readPart("resume", null);
     return saved && Array.isArray(saved.questionIds) ? saved : null;
   };
-  const modeLabel = (mode) => mode === "exam" ? tr("mock") : mode === "wrongbook" ? tr("wrongMode") : mode === "favorites" ? tr("favoritesMode") : tr("practice");
+  const modeLabel = (mode) => mode === "exam" ? tr("mock") : mode === "wrongbook" ? tr("wrongMode") : mode === "favorites" ? tr("favoritesMode") : mode === "weak" ? tr("weakMode") : tr("practice");
 
   function setLanguage(language) {
     state.language = ["en", "ja", "zh", "all"].includes(language) ? language : "ja";
@@ -407,6 +407,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     state.timerId = null;
     state.session = null;
     state.collection = kind;
+    if (kind === "weak") return renderWeak();
     const isWrong = kind === "wrongbook";
     const items = isWrong
       ? wrongQuestions()
@@ -453,6 +454,89 @@ const BUILTIN_DOMAINS = DOMAINS;
     if (clearButton) clearButton.addEventListener("click", () => {
       if (window.confirm(plain("clearWrongConfirm"))) { saveWrongBook({}); renderCollection(kind); }
     });
+  }
+
+  // ---- Weak-point analysis: per knowledge-point tag, over every bank of the current topic. ----
+  const weakTagStats = () => {
+    const book = wrongBook();
+    const tags = new Map();
+    topicBanks().forEach((source) => {
+      const practice = readScope(source.id, "practice", {});
+      source.questions.forEach((question) => (question.tags || []).forEach((tag) => {
+        const entry = tags.get(tag) || { tag, total: 0, answered: 0, correct: 0, open: 0 };
+        entry.total += 1;
+        const record = practice[question.id];
+        if (record) { entry.answered += 1; if (record.correct) entry.correct += 1; }
+        if (book[`${source.id}::${question.id}`]) entry.open += 1;
+        tags.set(tag, entry);
+      }));
+    });
+    return [...tags.values()].map((entry) => {
+      const missed = entry.answered - entry.correct;
+      // Smoothed miss rate, so one miss on one question does not outrank a real pattern.
+      return { ...entry, missed, score: (missed + entry.open * 0.5 + 0.5) / (entry.answered + 2) };
+    });
+  };
+  const weakTagList = () => weakTagStats().filter((entry) => entry.missed > 0 || entry.open > 0).sort((a, b) => b.score - a.score || b.open - a.open);
+  const hasTaggedQuestions = () => topicBanks().some((source) => source.questions.some((question) => question.tags?.length));
+  // Picks questions from the weakest tags: notebook questions first, then first-attempt misses, then unanswered ones.
+  const pickWeakQuestions = (focusTag, limit = 15) => {
+    const ranked = weakTagList();
+    const wanted = new Map((focusTag ? weakTagStats().filter((entry) => entry.tag === focusTag) : ranked.slice(0, 5)).map((entry) => [entry.tag, entry.score || 0.1]));
+    if (!wanted.size) return [];
+    const book = wrongBook();
+    const candidates = [];
+    topicBanks().forEach((source) => {
+      const practice = readScope(source.id, "practice", {});
+      source.questions.forEach((question) => {
+        const weight = Math.max(0, ...(question.tags || []).map((tag) => wanted.get(tag) || 0));
+        if (!weight) return;
+        const uid = `${source.id}::${question.id}`;
+        const record = practice[question.id];
+        const bucket = book[uid] ? 3 : record && !record.correct ? 2 : !record ? 1 : 0;
+        candidates.push({ uid, bucket, rank: bucket * 10 + weight * 5 + Math.random() });
+      });
+    });
+    candidates.sort((a, b) => b.rank - a.rank);
+    const chosen = [];
+    const seen = new Set();
+    const add = (uid) => { if (!seen.has(uid)) { seen.add(uid); chosen.push(uid); } };
+    const fresh = candidates.filter((item) => item.bucket > 0);
+    (fresh.length >= Math.min(limit, 5) ? fresh : candidates).slice(0, limit).forEach((item) => add(item.uid));
+    // Questions that share a passage or listening scene stay together.
+    [...chosen].forEach((uid) => {
+      const question = questionFromUid(uid);
+      if (!question?.passageGroupId) return;
+      const source = banks.find((item) => item.id === question.bankId);
+      source.questions.filter((item) => item.passageGroupId === (question.passageGroupId.split("::").pop() || "") && item.passageGroupId).forEach((item) => add(`${source.id}::${item.id}`));
+    });
+    return chosen.map((uid) => questionFromUid(uid)).filter(Boolean);
+  };
+  function renderWeak() {
+    clearInterval(state.timerId);
+    state.timerId = null;
+    state.session = null;
+    state.collection = "weak";
+    const list = weakTagList();
+    const rows = list.map((entry) => {
+      const pct = entry.answered ? Math.round(entry.correct / entry.answered * 100) : 0;
+      return `<div class="weak-row"><div class="weak-name"><strong>${escapeHtml(entry.tag)}</strong><small>${tr("weakRow", { c: entry.correct, a: entry.answered })}${entry.open ? ` · ${tr("weakOpen", { n: entry.open })}` : ""}</small></div><div class="weak-bar"><div class="weak-fill" style="width:${pct}%"></div></div><span class="weak-pct">${pct}%</span><button class="btn btn-quiet btn-small" data-weak-tag="${escapeHtml(entry.tag)}" type="button">${tr("weakTag")}</button></div>`;
+    }).join("");
+    app.innerHTML = `
+      <section class="collection-wrap">
+        <div class="quiz-topline"><button class="text-button" id="collection-back" type="button">← ${tr("backHome")}</button></div>
+        <section class="wrong-book-section card">
+          <div class="wrong-book-heading">
+            <div><h2>${tr("weakHeading")}</h2><p>${list.length} ${tr("weakCount")} · ${tr("sharedInTopic", { topic: topicLabel(topicId()) })}</p></div>
+            <div class="wrong-book-actions"><button class="btn btn-primary" id="start-weak" type="button" ${list.length ? "" : "disabled"}>${tr("weakStart")} →</button></div>
+          </div>
+          <p class="lead-small">${tr("weakIntro")}</p>
+          ${list.length ? `<div class="weak-list">${rows}</div>` : `<p class="empty-note">${hasTaggedQuestions() ? tr("weakEmpty") : tr("weakNoTags")}</p>`}
+        </section>
+      </section>`;
+    document.getElementById("collection-back").addEventListener("click", renderDashboard);
+    document.getElementById("start-weak").addEventListener("click", () => { state.weakFocus = null; startQuiz("weak"); });
+    app.querySelectorAll("[data-weak-tag]").forEach((button) => button.addEventListener("click", () => { state.weakFocus = button.dataset.weakTag; startQuiz("weak"); }));
   }
 
   function renderDashboard() {
@@ -548,6 +632,10 @@ const BUILTIN_DOMAINS = DOMAINS;
             <span class="collection-text"><span class="collection-title">${tr("favoritesHeading")}</span><span class="collection-count">${favoriteList.length} ${tr("favoritesCount")}</span></span>
             <span class="btn btn-secondary btn-small">${tr("openList")}</span>
           </button>
+          ${hasTaggedQuestions() ? `<button class="card collection-button" id="open-weak" type="button">
+            <span class="collection-text"><span class="collection-title">${tr("weakHeading")}</span><span class="collection-count">${weakTagList().length} ${tr("weakCount")}</span></span>
+            <span class="btn btn-secondary btn-small">${tr("openList")}</span>
+          </button>` : ""}
         </div>
       </section>
       ${bank.id === BUILTIN_BANK_ID ? `<aside class="disclaimer"><span class="disclaimer-icon" aria-hidden="true">ⓘ</span><span>${tr("disclaimer")}</span></aside>` : ""}`;
@@ -564,6 +652,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     app.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => startQuiz(button.dataset.mode)));
     document.getElementById("open-wrong-book").addEventListener("click", () => renderCollection("wrongbook"));
     document.getElementById("open-favorites").addEventListener("click", () => renderCollection("favorites"));
+    document.getElementById("open-weak")?.addEventListener("click", () => renderCollection("weak"));
     const clearPracticeButton = document.getElementById("clear-practice");
     if (clearPracticeButton) clearPracticeButton.addEventListener("click", () => {
       if (window.confirm(plain("clearPracticeConfirm"))) { writePart("practice", null); renderDashboard(); }
@@ -586,6 +675,9 @@ const BUILTIN_DOMAINS = DOMAINS;
     } else if (mode === "favorites") {
       list = favoriteQuestions();
       if (!list.length) { renderDashboard(); return; }
+    } else if (mode === "weak") {
+      list = pickWeakQuestions(state.weakFocus);
+      if (!list.length) { renderWeak(); return; }
     } else {
       list = state.selectedDomain === "all" ? [...QUESTION_BANK] : QUESTION_BANK.filter((item) => item.domain === state.selectedDomain);
     }
@@ -593,6 +685,8 @@ const BUILTIN_DOMAINS = DOMAINS;
       list = drawScenarioExam();
     } else if (mode === "exam") {
       list = shuffle(list).slice(0, Math.min(state.examSize, list.length));
+    } else if (mode === "weak") {
+      // Keep the picked order (weakest first); only questions of one passage are kept side by side.
     } else if (isUnsavedMode(mode)) {
       list = shuffle(list);
       // Wrong-answer practice runs one scenario at a time, like the mock exam.
@@ -790,6 +884,7 @@ const BUILTIN_DOMAINS = DOMAINS;
       <div class="feedback is-visible ${selected === q.answer ? "is-good" : "is-bad"}">
         <strong>${selected === q.answer ? tr("correct") : tr("incorrect")} · ${tr("answer")} ${optionLabel(q, optionOrder.indexOf(q.answer))}</strong>
         ${explanationText(q, optionOrder)}
+        ${q.tags?.length ? `<div class="tag-row">${q.tags.map((tag) => `<span class="topic-pill">${escapeHtml(tag)}</span>`).join("")}</div>` : ""}
       </div>` : "";
     const practice = practiceRecord();
     const practiceMark = practice[q.id];
