@@ -612,3 +612,4 @@ body { -webkit-tap-highlight-color: transparent; }
 .ai-model { background: #f6f6fa; }
 .ai-error { background: #fdecea; color: #a02820; }
 .ai-note { color: #666a7b; font-size: 12px; margin: 0; }
+.ai-settings[hidden] { display: none; }
