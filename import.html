@@ -72,6 +72,18 @@
           </section>
         </div>
 
+        <section class="card import-card" id="cloud-card" hidden>
+          <h2>☁ クラウドの問題集と共有 / 云端题库与共享</h2>
+          <p class="workspace-hint" id="cloud-status"></p>
+          <div id="cloud-signed-in" hidden>
+            <div id="cloud-banks" class="saved-list"></div>
+            <div class="workspace-row">
+              <input class="text-input" id="invite-code" placeholder="招待コード / 邀请码" autocomplete="off" />
+              <button class="btn btn-secondary btn-small" id="redeem-invite" type="button">コードで受け取る / 用邀请码领取</button>
+            </div>
+          </div>
+        </section>
+
         <section class="card import-card">
           <h2 id="format-title"></h2>
           <p class="lead-small" id="format-intro"></p>
@@ -122,6 +134,9 @@
     <script src="n2-format.js"></script>
     <script src="jtest-format.js"></script>
     <script src="bank-store.js"></script>
+    <script src="cloud-config.js"></script>
+    <script src="cloud-sync.js"></script>
     <script src="import.js"></script>
+    <script src="import-cloud.js"></script>
   </body>
 </html>

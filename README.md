@@ -102,6 +102,14 @@ CCAR-F問題集の翻訳データは `banks/ccar-f-foundations/translations/` �
 - ローカルで問題集やプロフィールを削除しても、クラウド側のデータは消えません。
 - 動作確認: `node tests/cloud-sync.test.js`（Neon の代わりに偽サーバーを使うテストです）。
 
+## 問題集のクラウド保存と招待コード共有
+
+- 事前に Neon の SQL Editor で `db/schema-banks.sql` を実行します（`db/schema.sql` のあと）。
+- 取り込みページ（`import.html`）で JSON を読み込み、「保存＋クラウドにも保存」を押すと、取り込み用の元 JSON が Neon に保存されます。自分の行だけ読めます（RLS）。
+- 同じページの「クラウドの問題集と共有」で、主題ごとに「招待コード」を発行できます。コードを入力した人（ログイン済み）は、その主題の問題集をまとめて受け取れます。コードは取り消せます。
+- 受け取った問題集は、受け取った人の端末に取り込まれます（進捗は各自のもの）。J.TEST / JLPT N2 形式は `tools/serve.js` 経由なら `banks/` に、そうでなければブラウザー内に保存されます。
+- 注意：過去問の本文は著作権で保護されています。共有する相手と範囲は、自己責任で判断してください。
+
 ## GitHub Pages で公開する
 
 1. リポジトリの Settings → Pages で、Source を「Deploy from a branch」、Branch を `main`（または使うブランチ）・`/ (root)` にします。

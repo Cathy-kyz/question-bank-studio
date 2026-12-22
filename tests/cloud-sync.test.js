@@ -8,6 +8,7 @@ const makeJwt = (sub, expMs) => `${b64({ alg: "none" })}.${b64({ sub, exp: Math.
 function fakeServer(clock) {
   const users = { "cathy@example.com": "pw-correct", "friend@example.com": "pw-friend" };
   const tables = new Map(); // sub -> Map(key -> row)
+  const banks = new Map(); const invites = new Map();
   const log = { getSession: 0, upserts: 0 };
   const sessions = new WeakMap(); // device -> email
   const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
@@ -38,6 +39,24 @@ function fakeServer(clock) {
         return new Response(null, { status: 201 });
       }
       return json([...rows.values()]);
+    }
+    const subFrom = () => { const b = (init.headers?.Authorization || "").replace("Bearer ", ""); return JSON.parse(Buffer.from(b.split(".")[1] || "", "base64url").toString() || "{}").sub; };
+    if (/\/(user_banks|bank_invites|rpc\/redeem_invite)$/.test(u.pathname)) {
+      const sub = subFrom();
+      if (!sub) return json({ message: "JWT required" }, 401);
+      const method = init.method || "GET";
+      if (u.pathname.endsWith("/user_banks")) {
+        if (method === "POST") { JSON.parse(init.body).forEach((r) => banks.set(`${sub}|${r.bank_key}`, { ...r, user_id: sub })); return new Response(null, { status: 201 }); }
+        return json([...banks.values()].filter((r) => r.user_id === sub));
+      }
+      if (u.pathname.endsWith("/bank_invites")) {
+        if (method === "POST") { JSON.parse(init.body).forEach((r) => { const code = `code${invites.size + 1}`; invites.set(code, { code, owner_id: sub, topic: r.topic, revoked: false }); }); return new Response(null, { status: 201 }); }
+        if (method === "PATCH") { const code = u.searchParams.get("code").replace("eq.", ""); const row = invites.get(code); if (row && row.owner_id === sub) row.revoked = true; return new Response(null, { status: 204 }); }
+        return json([...invites.values()].filter((r) => r.owner_id === sub && !r.revoked));
+      }
+      const row = invites.get(JSON.parse(init.body).p_code);
+      const found = row && !row.revoked ? [...banks.values()].filter((b) => b.user_id === row.owner_id && b.topic === row.topic) : [];
+      return json(found.map((b) => ({ bank_key: b.bank_key, name: b.name, type: b.type, topic: b.topic, data: b.data })));
     }
     return json({ message: "not found" }, 404);
   };
@@ -129,6 +148,23 @@ function device(server, clock, config) {
   const r3 = await C.sync.sync();
   assert.deepEqual(r3, { pulled: 0, pushed: 0 });
   assert.deepEqual(C.data(), {});
+
+  // bank upload + invite code sharing (rest helper)
+  const rawBank = { type: "jtest", name: "J.TEST 第999回", sections: [] };
+  await A.sync.signIn("cathy@example.com", "pw-correct");
+  await A.sync.rest("/user_banks?on_conflict=user_id,bank_key", { method: "POST", body: JSON.stringify([{ bank_key: "j-test-999", name: rawBank.name, type: "jtest", topic: "jtest", data: rawBank }, { bank_key: "j-test-998", name: "J.TEST 第998回", type: "jtest", topic: "jtest", data: rawBank }, { bank_key: "n2-x", name: "N2 x", type: "jlpt-n2", topic: "jlpt-n2", data: rawBank }]) });
+  assert.equal((await A.sync.rest("/user_banks?select=bank_key")).length, 3);
+  await A.sync.rest("/bank_invites", { method: "POST", body: JSON.stringify([{ topic: "jtest" }]) });
+  const [invite] = await A.sync.rest("/bank_invites?select=code");
+  await C.sync.signIn("friend@example.com", "pw-friend");
+  assert.equal((await C.sync.rest("/user_banks?select=bank_key")).length, 0, "friend cannot list the owner's banks");
+  const got = await C.sync.rest("/rpc/redeem_invite", { method: "POST", body: JSON.stringify({ p_code: invite.code }) });
+  assert.equal(got.length, 2, "the invite covers every bank of the topic and nothing else");
+  assert.ok(got.every((b) => b.topic === "jtest"));
+  assert.deepEqual(got[0].data, rawBank);
+  assert.deepEqual(await C.sync.rest("/rpc/redeem_invite", { method: "POST", body: JSON.stringify({ p_code: "wrong" }) }), []);
+  await A.sync.rest(`/bank_invites?code=eq.${invite.code}`, { method: "PATCH", body: JSON.stringify({ revoked: true }) });
+  assert.deepEqual(await C.sync.rest("/rpc/redeem_invite", { method: "POST", body: JSON.stringify({ p_code: invite.code }) }), [], "revoked code stops working");
 
   // signed out -> sync asks for login
   await A.sync.signOut();

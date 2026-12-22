@@ -104,6 +104,23 @@
       return res;
     }
 
+    // Generic Data API call (tables and rpc functions other than user_progress). Returns parsed JSON, or null for an empty body.
+    async function rest(path, init = {}) {
+      const bearer = await token();
+      let res;
+      try {
+        res = await fetchImpl(`${trim(cfg().dataApiUrl)}${path}`, { ...init, headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json", ...(init.headers || {}) } });
+      } catch { throw fail("ネットワークに接続できません。/ 无法连接网络。"); }
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        let detail = "";
+        try { const body = JSON.parse(text); detail = body.message || body.hint || body.code || ""; } catch { detail = text.slice(0, 160); }
+        throw fail(`クラウド操作に失敗しました (${res.status})${detail ? `: ${detail}` : ""}。/ 云端操作失败 (${res.status})${detail ? `: ${detail}` : ""}。`);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
     // Called by the app after every local write.
     function noteWrite(profile, bank, part) {
       if (!enabled()) return;
@@ -179,7 +196,7 @@
       }
     }
 
-    return { enabled, state, signUp, signIn, signOut, refreshSession, noteWrite, flush, sync, onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
+    return { enabled, state, signUp, signIn, signOut, refreshSession, rest, noteWrite, flush, sync, onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
   }
 
   if (typeof module !== "undefined" && module.exports) module.exports = { createCloudSync };

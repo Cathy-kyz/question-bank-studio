@@ -227,9 +227,15 @@
         <p class="preview-sample">${esc(pick(pending.questions[0].prompt).replace(/\{img:[^{}]*\}/g, "🖼").replace(/<[^>]+>/g, ""))}</p>
         <div class="workspace-row">
           <button class="btn btn-primary btn-small" id="save-bank" type="button">${esc(t("saveBank"))}</button>
+          ${window.CloudSync?.enabled() ? `<button class="btn btn-secondary btn-small" id="upload-cloud" type="button">☁ 保存＋クラウドにも保存 / 同时存到云端</button>` : ""}
           <button class="btn btn-quiet btn-small" id="cancel-bank" type="button">${esc(t("cancel"))}</button>
         </div>
       </div>`;
+    document.getElementById("upload-cloud")?.addEventListener("click", async () => {
+      const raw = pendingRaw;
+      const ok = await window.ImportCloud?.upload(raw, pending);
+      if (ok) await saveBank();
+    });
     document.getElementById("save-bank").addEventListener("click", saveBank);
     document.getElementById("cancel-bank").addEventListener("click", () => { pending = null; notice = null; renderPreview(); });
   }
@@ -390,6 +396,21 @@
     renderPreview();
     renderSaved();
   }));
+
+  // Used by import-cloud.js: load a raw bank (downloaded from the cloud or a shared invite) and save it locally like a file import.
+  window.ImportApp = {
+    async load(raw, fileName) {
+      const found = raw && !Array.isArray(raw) && EXAM_TYPES[raw.type] ? raw.type : "generic";
+      activeTab = found;
+      localStorage.setItem(TAB_KEY, activeTab);
+      applyStaticText();
+      pending = normalizeBank(raw, fileName, {});
+      pendingRaw = raw;
+      await saveBank();
+    },
+    setNotice(text, error) { notice = { text, error: Boolean(error) }; renderPreview(); },
+    refreshSaved: renderSaved
+  };
 
   applyStaticText();
   renderPreview();
