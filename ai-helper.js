@@ -5,9 +5,9 @@
   const DEFAULT_MODEL = "gemini-flash-latest";
   const FALLBACK_MODEL = "gemini-flash-lite-latest";
   const T = {
-    ja: { ask: "🤖 AIに質問", title: "AIの解説", placeholder: "続けて質問（例：なぜBは違う？）", send: "送信", thinking: "考え中…", needKey: "Gemini の API キーを入力してください（このブラウザーにだけ保存されます）。", key: "APIキー", model: "モデル", save: "保存", settings: "設定", clear: "キーを削除", first: "この問題を解説して", noImage: "※ 画像は AI に送られません。", failed: "AIの呼び出しに失敗しました：", lang: "日本語", saved: "保存しました" },
-    zh: { ask: "🤖 问 AI", title: "AI 讲解", placeholder: "继续追问（例：为什么 B 不对？）", send: "发送", thinking: "思考中…", needKey: "请输入 Gemini 的 API key（只保存在这个浏览器里）。", key: "API key", model: "模型", save: "保存", settings: "设置", clear: "删除 key", first: "请讲解这道题", noImage: "※ 图片不会发给 AI。", failed: "调用 AI 失败：", lang: "中文", saved: "已保存" },
-    en: { ask: "🤖 Ask AI", title: "AI explanation", placeholder: "Follow-up (e.g. why is B wrong?)", send: "Send", thinking: "Thinking…", needKey: "Enter your Gemini API key (stored only in this browser).", key: "API key", model: "Model", save: "Save", settings: "Settings", clear: "Remove key", first: "Explain this question", noImage: "Images are not sent to the AI.", failed: "AI request failed: ", lang: "English", saved: "Saved" }
+    ja: { ask: "🤖 AIに質問", title: "AIの解説", placeholder: "続けて質問（例：なぜBは違う？）", send: "送信", thinking: "考え中…", needKey: "Gemini の API キーを入力してください（このブラウザーにだけ保存されます）。", key: "APIキー", model: "モデル", save: "保存", settings: "設定", clear: "キーを削除", first: "この問題を解説して", noImage: "※ 画像は AI に送られません。", failed: "AIの呼び出しに失敗しました：", badKey: "キーに全角文字などが含まれています。AI Studio からコピーし直してください。", network: "（通信エラー：ネットワーク・社内プロキシ・広告ブロッカーが generativelanguage.googleapis.com をブロックしている可能性があります）", lang: "日本語", saved: "保存しました" },
+    zh: { ask: "🤖 问 AI", title: "AI 讲解", placeholder: "继续追问（例：为什么 B 不对？）", send: "发送", thinking: "思考中…", needKey: "请输入 Gemini 的 API key（只保存在这个浏览器里）。", key: "API key", model: "模型", save: "保存", settings: "设置", clear: "删除 key", first: "请讲解这道题", noImage: "※ 图片不会发给 AI。", failed: "调用 AI 失败：", badKey: "key 里有全角字符等非法字符，请从 AI Studio 重新复制。", network: "（网络错误：可能是网络、公司代理或广告拦截器屏蔽了 generativelanguage.googleapis.com）", lang: "中文", saved: "已保存" },
+    en: { ask: "🤖 Ask AI", title: "AI explanation", placeholder: "Follow-up (e.g. why is B wrong?)", send: "Send", thinking: "Thinking…", needKey: "Enter your Gemini API key (stored only in this browser).", key: "API key", model: "Model", save: "Save", settings: "Settings", clear: "Remove key", first: "Explain this question", noImage: "Images are not sent to the AI.", failed: "AI request failed: ", badKey: "The key contains invalid characters. Copy it again from AI Studio.", network: " (Network error: a proxy, firewall or ad blocker may be blocking generativelanguage.googleapis.com)", lang: "English", saved: "Saved" }
   };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch { return {}; } };
@@ -91,7 +91,8 @@
       q("settings").addEventListener("click", () => { const panel = box.querySelector(".ai-settings"); panel.hidden = !panel.hidden; });
       q("save")?.addEventListener("click", () => {
         const next = { ...load(), model: q("model").value.trim() || DEFAULT_MODEL };
-        const typed = q("key").value.trim();
+        const typed = q("key").value.replace(/\s+/g, "");
+        if (typed && !/^[\x21-\x7e]+$/.test(typed)) { box.querySelector(".ai-chat").insertAdjacentHTML("beforeend", `<div class="ai-msg ai-error">${esc(t.badKey)}</div>`); return; }
         if (typed) next.key = typed;
         save(next);
         render();
@@ -112,7 +113,7 @@
           messages.pop();
           history.set(key, messages);
           render();
-          box.querySelector(".ai-chat").insertAdjacentHTML("beforeend", `<div class="ai-msg ai-error">${esc(t.failed + String(error.message).replace(cfg2.key || "\u0000", "[REDACTED]"))}</div>`);
+          box.querySelector(".ai-chat").insertAdjacentHTML("beforeend", `<div class="ai-msg ai-error">${esc(t.failed + String(error.message).replace(cfg2.key || "\u0000", "[REDACTED]") + (error.status ? "" : t.network))}</div>`);
           return;
         }
         render();
