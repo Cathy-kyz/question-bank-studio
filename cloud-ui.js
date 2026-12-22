@@ -61,7 +61,9 @@
 
   // Banks the user stored in the cloud appear on every signed-in device without a manual step.
   const SKIP_KEY = "ccarf-cloud-skip";
-  const pullBanks = async () => {
+  let pulling = null;
+  const pullBanks = () => (pulling ??= pullBanksOnce().finally(() => { pulling = null; }));
+  const pullBanksOnce = async () => {
     try {
       const skip = new Set(JSON.parse(localStorage.getItem(SKIP_KEY) || "[]"));
       const rows = (await sync.rest("/user_banks?select=bank_key,name,data")) || [];
