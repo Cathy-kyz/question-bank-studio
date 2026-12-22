@@ -71,7 +71,7 @@
       const data = await response.json().catch(() => ({}));
       const error = new Error(`${response.status} ${data?.error?.message || response.statusText}`);
       error.status = response.status;
-      if (response.status === 400 && thinkingOk && /think/i.test(error.message)) { thinkingOk = false; return requestOnce(cfg, model, contents, onText); }
+      if (response.status === 400 && thinkingOk) { thinkingOk = false; return requestOnce(cfg, model, contents, onText); }
       throw error;
     }
     const reader = response.body.getReader();
