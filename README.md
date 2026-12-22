@@ -146,3 +146,7 @@ N2 の過去問は、`"type": "jlpt-n2"` を付けた専用の JSON 形式で取
 - 回答を確認すると、解説の下に「AIに質問」ボタンが出ます。押すとこの問題を Gemini が解説し、続けて質問もできます。
 - API キーは Google AI Studio（aistudio.google.com）で作成し、パネルの設定欄に貼り付けます。キーはこのブラウザーの localStorage（`ccarf-ai`）にだけ保存され、GitHub・Neon・進捗の同期には含まれません。端末ごとに入力が必要です。
 - モデル名は設定欄で変更できます（既定：`gemini-flash-latest`）。画像は AI に送られません。
+
+### API キーを別のブラウザーでも使う（任意）
+
+ログインしている状態で API キーを保存すると、Neon の `user_settings` テーブル（自分の行だけ読み書き可、RLS）にも保存され、別のブラウザーでもログインするだけで使えます。事前に `db/schema-settings.sql` を Neon の SQL Editor で実行し、Data API の「Refresh schema cache」を押してください。キーは平文で保存されます。ログインしていない場合は従来どおりこのブラウザーにだけ保存されます。
