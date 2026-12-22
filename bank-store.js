@@ -25,6 +25,22 @@
   };
   const loadImportedBanks = () => withBankStore("readonly", (store) => store.getAll());
   const saveImportedBank = (item) => withBankStore("readwrite", (store) => store.put(item));
+  // Stable ids: the same bank gets the same id on every device, so cloud-synced progress lines up.
+  // Exam banks share the id of the built-in banks (n2-202407, jtest-144); other banks get an id derived from their name.
+  const nameKeyOf = (bank) => { const n = bank?.name; return (n && typeof n === "object" ? n.ja || n.en || n.zh : n) || ""; };
+  const hashText = (text) => { let h = 5381; for (const ch of String(text)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
+  const stableId = (bank) => {
+    const names = bank?.name && typeof bank.name === "object" ? Object.values(bank.name).filter(Boolean).join(" ") : String(bank?.name || "");
+    if (bank?.type === "jtest") {
+      const m = names.match(/第\s*(\d{1,4})\s*回/) || names.match(/(?:#|No\.?|Exam)\s*(\d{1,4})/i) || names.match(/(\d{2,4})/);
+      if (m) return `jtest-${Number(m[1])}`;
+    }
+    if (bank?.type === "jlpt-n2") {
+      const m = names.match(/((?:19|20)\d{2})\D{0,3}(\d{1,2})/);
+      if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) return `n2-${m[1]}${m[2].padStart(2, "0")}`;
+    }
+    return `imported-${hashText(nameKeyOf(bank))}`;
+  };
   const removeImportedBank = (id) => withBankStore("readwrite", (store) => store.delete(id));
 
   const localized = (value) => {
@@ -240,7 +256,7 @@
       .filter(([id]) => seenSections.has(id))
       .map(([id, meta]) => ({ id, ...meta.label, weight: questions.filter((question) => question.domain === id).length }));
     return {
-      id: `imported-${Date.now().toString(36)}`,
+      id: "",
       builtin: false,
       type: spec.type,
       topic: spec.type,
@@ -256,6 +272,12 @@
 
   // Validates a user-supplied bank and converts it to the internal shape; throws a readable error otherwise.
   function normalizeBank(raw, fileName, options = {}) {
+    const bank = normalizeBankRaw(raw, fileName, options);
+    bank.id = stableId(bank);
+    return bank;
+  }
+
+  function normalizeBankRaw(raw, fileName, options = {}) {
     if (raw && !Array.isArray(raw) && EXAM_TYPES[raw.type]) return normalizeExamBank(raw, fileName, EXAM_TYPES[raw.type]);
     if (raw && !Array.isArray(raw) && raw.type != null && raw.type !== "generic") throw new Error(`Unknown "type": "${raw.type}". Use "jlpt-n2", "jtest", or omit "type" for a generic bank.`);
     const topic = customTopicId(options.topic ?? raw?.topic);
@@ -299,7 +321,7 @@
       .map(([id, label]) => ({ id, ...label, weight: questions.filter((question) => question.domain === id).length }))
       .filter((item) => item.weight > 0);
     return {
-      id: `imported-${Date.now().toString(36)}`,
+      id: "",
       builtin: false,
       topic: topic || "general",
       name: localized(raw?.name) || { en: fileName.replace(/\.json$/i, "") },
@@ -324,5 +346,5 @@
     });
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
   }
-  window.BankStore = { loadImportedBanks, saveImportedBank, removeImportedBank, normalizeBank, purgeBankProgress, topicIdOf, topicNameOf, EXAM_TYPES, BUILTIN_TOPICS, IMG_TOKEN, SAFE_IMG_PATH };
+  window.BankStore = { stableId, nameKeyOf, loadImportedBanks, saveImportedBank, removeImportedBank, normalizeBank, purgeBankProgress, topicIdOf, topicNameOf, EXAM_TYPES, BUILTIN_TOPICS, IMG_TOKEN, SAFE_IMG_PATH };
 })();

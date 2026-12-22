@@ -1210,6 +1210,55 @@ const BUILTIN_DOMAINS = DOMAINS;
     renderDashboard();
   }
 
+
+  // Banks imported before stable ids existed carry a random "imported-<time>" id. Rename them (and their progress) to the stable id,
+  // so the same bank shares progress across devices. A bank that duplicates a built-in or another imported bank is dropped.
+  async function migrateImportedIds(imported) {
+    const stable = window.BankStore.stableId;
+    const builtinIds = new Set([builtinBank(), ...n2BuiltinBanks(), ...jtestBuiltinBanks()].filter(Boolean).map((item) => item.id));
+    const result = [];
+    const taken = new Set(imported.map((item) => item.id));
+    const renames = [];
+    for (const item of imported) {
+      const target = stable(item);
+      if (target === item.id) { result.push(item); continue; }
+      renames.push([item.id, target]);
+      if (builtinIds.has(target) || taken.has(target) || result.some((other) => other.id === target)) { await removeImportedBank(item.id); continue; }
+      const renamed = { ...item, id: target };
+      await saveImportedBank(renamed);
+      await removeImportedBank(item.id);
+      taken.add(target);
+      result.push(renamed);
+    }
+    if (!renames.length) return result;
+    const data = readData();
+    const touched = [];
+    Object.entries(data).forEach(([profileId, profile]) => renames.forEach(([from, to]) => {
+      if (profile[from]) {
+        const dest = (profile[to] ??= {});
+        Object.entries(profile[from]).forEach(([part, value]) => { if (dest[part] == null) { dest[part] = value; touched.push([profileId, to, part]); } touched.push([profileId, from, part]); });
+        delete profile[from];
+      }
+      Object.keys(profile).filter((scope) => scope.startsWith("topic:")).forEach((scope) => ["wrongBook", "favorites"].forEach((part) => {
+        const entries = profile[scope][part];
+        if (!entries) return;
+        let changed = false;
+        Object.keys(entries).filter((key) => key.startsWith(`${from}::`)).forEach((key) => { const next = `${to}::${key.slice(from.length + 2)}`; if (!(next in entries)) entries[next] = entries[key]; delete entries[key]; changed = true; });
+        if (changed) touched.push([profileId, scope, part]);
+      }));
+    }));
+    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    touched.forEach(([profileId, scope, part]) => window.CloudSync?.noteWrite(profileId, scope, part));
+    const map = Object.fromEntries(renames);
+    if (map[localStorage.getItem(BANK_KEY)]) localStorage.setItem(BANK_KEY, map[localStorage.getItem(BANK_KEY)]);
+    try {
+      const remembered = JSON.parse(localStorage.getItem(TOPIC_BANKS_KEY) || "{}");
+      Object.keys(remembered).forEach((topic) => { if (map[remembered[topic]]) remembered[topic] = map[remembered[topic]]; });
+      localStorage.setItem(TOPIC_BANKS_KEY, JSON.stringify(remembered));
+    } catch {}
+    return result;
+  }
+
   async function boot() {
     migrateLegacyData();
     restoreFirstAttempts();
@@ -1217,7 +1266,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     state.profileId = profiles.active;
     let imported = [];
     try {
-      imported = await loadImportedBanks();
+      imported = await migrateImportedIds(await loadImportedBanks());
     } catch {
       state.notice = { text: plain("storageUnavailable"), error: true };
     }
@@ -1238,7 +1287,7 @@ const BUILTIN_DOMAINS = DOMAINS;
   // Re-read imported banks (for example after banks were pulled from the cloud) without losing the active bank.
   async function reloadBanks() {
     let imported = [];
-    try { imported = await loadImportedBanks(); } catch { return; }
+    try { imported = await migrateImportedIds(await loadImportedBanks()); } catch { return; }
     const activeId = state.bankId;
     banks = [builtinBank(), ...n2BuiltinBanks(), ...jtestBuiltinBanks(), ...imported].filter(Boolean);
     migrateToTopics();
