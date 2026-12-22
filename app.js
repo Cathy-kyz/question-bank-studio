@@ -272,6 +272,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     if (value == null) delete data[state.profileId][scope][part];
     else data[state.profileId][scope][part] = value;
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    window.CloudSync?.noteWrite(state.profileId, scope, part);
   };
   const readPart = (part, fallback) => readScope(state.bankId, part, fallback);
   const writePart = (part, value) => writeScope(state.bankId, part, value);
@@ -1079,8 +1080,8 @@ const BUILTIN_DOMAINS = DOMAINS;
 
   // One-time move: the wrong-answer notebook and favorites used to be kept per bank. They are now shared by topic,
   // under the key "<bankId>::<questionId>". The old data is backed up first; entries of unknown banks stay where they are.
+  // Idempotent: also re-run after a cloud pull, which can bring back wrong-book entries stored per bank by older versions.
   function migrateToTopics() {
-    if (localStorage.getItem(TOPICS_FLAG)) return;
     try {
       const raw = localStorage.getItem(DATA_KEY);
       const data = raw ? JSON.parse(raw) : {};
@@ -1089,21 +1090,24 @@ const BUILTIN_DOMAINS = DOMAINS;
       const hasEntries = (scopeData, part) => Object.keys(scopeData?.[part] || {}).length > 0;
       const plan = [];
       let leftover = false;
-      Object.values(data).forEach((profile) => Object.keys(profile || {}).filter((scope) => !scope.startsWith("topic:")).forEach((scope) => {
+      Object.entries(data).forEach(([profileId, profile]) => Object.keys(profile || {}).filter((scope) => !scope.startsWith("topic:")).forEach((scope) => {
         if (!parts.some((part) => hasEntries(profile[scope], part))) return;
         const topic = topicOfBankId(scope);
-        if (topic) plan.push({ profile, scope, topic });
+        if (topic) plan.push({ profileId, profile, scope, topic });
         else leftover = true; // a bank that is not loaded (for example, browser storage was unavailable): try again next time
       }));
       if (plan.length) {
         localStorage.setItem(`${DATA_KEY}-backup-topics-${Date.now()}`, raw);
-        plan.forEach(({ profile, scope, topic }) => parts.forEach((part) => {
+        const touched = [];
+        plan.forEach(({ profileId, profile, scope, topic }) => parts.forEach((part) => {
           if (!hasEntries(profile[scope], part)) return;
           const target = ((profile[`topic:${topic}`] ??= {})[part] ??= {});
           Object.entries(profile[scope][part]).forEach(([questionId, entry]) => { target[`${scope}::${questionId}`] = entry; });
           delete profile[scope][part];
+          touched.push([profileId, `topic:${topic}`, part], [profileId, scope, part]);
         }));
         localStorage.setItem(DATA_KEY, JSON.stringify(data));
+        touched.forEach(([profileId, scope, part]) => window.CloudSync?.noteWrite(profileId, scope, part));
       }
       if (!leftover) localStorage.setItem(TOPICS_FLAG, "1");
     } catch (error) {
@@ -1230,5 +1234,6 @@ const BUILTIN_DOMAINS = DOMAINS;
     setLanguage(state.language);
   }
 
+  window.QuizApp = { refreshIfIdle: () => { if (!state.session) { migrateToTopics(); renderDashboard(); } } };
   boot();
 })();
