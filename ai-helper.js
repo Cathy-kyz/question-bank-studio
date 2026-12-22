@@ -3,6 +3,7 @@
 (() => {
   const STORE = "ccarf-ai";
   const DEFAULT_MODEL = "gemini-flash-latest";
+  const FALLBACK_MODEL = "gemini-flash-lite-latest";
   const T = {
     ja: { ask: "🤖 AIに質問", title: "AIの解説", placeholder: "続けて質問（例：なぜBは違う？）", send: "送信", thinking: "考え中…", needKey: "Gemini の API キーを入力してください（このブラウザーにだけ保存されます）。", key: "APIキー", model: "モデル", save: "保存", settings: "設定", clear: "キーを削除", first: "この問題を解説して", noImage: "※ 画像は AI に送られません。", failed: "AIの呼び出しに失敗しました：", lang: "日本語", saved: "保存しました" },
     zh: { ask: "🤖 问 AI", title: "AI 讲解", placeholder: "继续追问（例：为什么 B 不对？）", send: "发送", thinking: "思考中…", needKey: "请输入 Gemini 的 API key（只保存在这个浏览器里）。", key: "API key", model: "模型", save: "保存", settings: "设置", clear: "删除 key", first: "请讲解这道题", noImage: "※ 图片不会发给 AI。", failed: "调用 AI 失败：", lang: "中文", saved: "已保存" },
@@ -19,18 +20,35 @@
     .replace(/<[^>]+>/g, "");
   const history = new Map();
 
-  async function callGemini(cfg, contents) {
-    const model = (cfg.model || DEFAULT_MODEL).replace(/^models\//, "");
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const requestOnce = async (cfg, model, contents) => {
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.key },
       body: JSON.stringify({ contents })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(`${response.status} ${data?.error?.message || response.statusText}`);
+    if (!response.ok) { const error = new Error(`${response.status} ${data?.error?.message || response.statusText}`); error.status = response.status; throw error; }
     const reply = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
     if (!reply) throw new Error(data?.promptFeedback?.blockReason || "empty reply");
     return reply;
+  };
+  // Busy servers (503) and rate limits (429) are usually temporary: retry twice, then try the lighter fallback model.
+  async function callGemini(cfg, contents) {
+    const main = (cfg.model || DEFAULT_MODEL).replace(/^models\//, "");
+    const models = [main, ...(main === FALLBACK_MODEL ? [] : [FALLBACK_MODEL])];
+    let lastError;
+    for (const model of models) {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try { return await requestOnce(cfg, model, contents); }
+        catch (error) {
+          lastError = error;
+          if (![429, 500, 503].includes(error.status)) throw error;
+          if (attempt < 2) await sleep(1500 * (attempt + 1));
+        }
+      }
+    }
+    throw lastError;
   }
 
   function context(info, lang) {
