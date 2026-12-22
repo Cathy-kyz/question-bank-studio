@@ -884,6 +884,7 @@ const BUILTIN_DOMAINS = DOMAINS;
       <div class="feedback is-visible ${selected === q.answer ? "is-good" : "is-bad"}">
         <strong>${selected === q.answer ? tr("correct") : tr("incorrect")} · ${tr("answer")} ${optionLabel(q, optionOrder.indexOf(q.answer))}</strong>
         ${explanationText(q, optionOrder)}
+        <div class="ai-box" id="ai-box">${window.AiHelper ? `<button class="btn btn-secondary btn-small" id="ai-open" type="button">${window.AiHelper.T[state.language === "all" ? "ja" : state.language].ask}</button>` : ""}</div>
         ${q.tags?.length ? `<div class="tag-row">${q.tags.map((tag) => `<span class="topic-pill">${escapeHtml(tag)}</span>`).join("")}</div>` : ""}
       </div>` : "";
     const practice = practiceRecord();
@@ -1045,6 +1046,19 @@ const BUILTIN_DOMAINS = DOMAINS;
     document.getElementById("pause-exam")?.addEventListener("click", pauseExam);
     document.getElementById("n2-live-score")?.addEventListener("click", showN2LiveScore);
     document.getElementById("toggle-favorite").addEventListener("click", () => toggleFavorite(uidOf(q)));
+    document.getElementById("ai-open")?.addEventListener("click", () => {
+      const box = document.getElementById("ai-box");
+      const pick = (item) => (item ? (isExamType(bank) ? (item.ja || item.en || "") : (item[state.language === "all" ? "ja" : state.language] || item.en || "")) : "");
+      window.AiHelper.mount(box, {
+        uid: uidOf(q),
+        passage: typeof readingPassage === "string" ? readingPassage : "",
+        prompt: pick(q.prompt),
+        options: q.options.map(pick),
+        answerIndex: q.answer,
+        selectedIndex: selected,
+        explanation: typeof q.explanationSource === "string" ? q.explanationSource : pick(q.explanation)
+      }, state.language, { autoAsk: true });
+    });
     const checkButton = document.getElementById("check-answer");
     if (checkButton) checkButton.addEventListener("click", () => {
       (deferredEntries ? deferredEntries.map((entry) => entry.question) : [q]).forEach((question) => {
