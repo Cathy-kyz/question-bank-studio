@@ -57,26 +57,53 @@
   };
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const requestOnce = async (cfg, model, contents) => {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  // Streams the answer (alt=sse) so text appears while the model is still writing. Thinking is switched off for speed;
+  // if the model rejects that setting (400), the request is repeated once without it.
+  let thinkingOk = true;
+  const requestOnce = async (cfg, model, contents, onText) => {
+    const body = { contents, generationConfig: { maxOutputTokens: 1200, ...(thinkingOk ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } };
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.key },
-      body: JSON.stringify({ contents })
+      body: JSON.stringify(body)
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) { const error = new Error(`${response.status} ${data?.error?.message || response.statusText}`); error.status = response.status; throw error; }
-    const reply = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
-    if (!reply) throw new Error(data?.promptFeedback?.blockReason || "empty reply");
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      const error = new Error(`${response.status} ${data?.error?.message || response.statusText}`);
+      error.status = response.status;
+      if (response.status === 400 && thinkingOk && /think/i.test(error.message)) { thinkingOk = false; return requestOnce(cfg, model, contents, onText); }
+      throw error;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let reply = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        try {
+          const chunk = JSON.parse(line.slice(5));
+          const piece = chunk?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
+          if (piece) { reply += piece; onText?.(reply); }
+        } catch { /* ignore a partial line */ }
+      }
+    }
+    if (!reply) throw new Error("empty reply");
     return reply;
   };
   // Busy servers (503) and rate limits (429) are usually temporary: retry twice, then try the lighter fallback model.
-  async function callGemini(cfg, contents) {
+  async function callGemini(cfg, contents, onText) {
     const main = (cfg.model || DEFAULT_MODEL).replace(/^models\//, "");
     const models = [main, ...(main === FALLBACK_MODEL ? [] : [FALLBACK_MODEL])];
     let lastError;
     for (const model of models) {
       for (let attempt = 0; attempt < 3; attempt += 1) {
-        try { return await requestOnce(cfg, model, contents); }
+        try { return await requestOnce(cfg, model, contents, onText); }
         catch (error) {
           lastError = error;
           if (![429, 500, 503].includes(error.status)) throw error;
@@ -90,7 +117,7 @@
   function context(info, lang) {
     const letters = "ABCD";
     const lines = [
-      `あなたは日本語能力試験（J.TEST・JLPT）の先生です。学習者は中国語話者で、日本語で働いています。回答は${T[lang].lang}で、簡潔に（長くても10行程度）。正解の理由、他の選択肢が違う理由、覚えておくべき文法・語彙のポイントを説明してください。`,
+      `あなたは日本語能力試験（J.TEST・JLPT）の先生です。学習者は中国語話者で、日本語で働いています。回答は${T[lang].lang}で、簡潔に（長くても8行程度）。正解の理由、他の選択肢が違う理由、覚えておくべき文法・語彙のポイントを説明してください。`,
       info.passage ? `【文章】\n${clean(info.passage).slice(0, 3000)}` : "",
       `【問題】${clean(info.prompt)}`,
       `【選択肢】\n${info.options.map((option, index) => `${letters[index] || index + 1}. ${clean(option)}`).join("\n")}`,
@@ -147,7 +174,8 @@
         render();
         box.querySelector(".ai-chat").insertAdjacentHTML("beforeend", `<div class="ai-msg ai-model">${t.thinking}</div>`);
         try {
-          const reply = await callGemini(cfg2, messages.map((m) => ({ role: m.role, parts: m.parts })));
+          const live = box.querySelector(".ai-chat .ai-model:last-child");
+          const reply = await callGemini(cfg2, messages.map((m) => ({ role: m.role, parts: m.parts })), (partial) => { if (live) live.textContent = partial; });
           messages.push({ role: "model", parts: [{ text: reply }], shown: reply });
         } catch (error) {
           messages.pop();
