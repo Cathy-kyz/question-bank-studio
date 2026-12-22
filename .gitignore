@@ -4,4 +4,5 @@ banks/manifest.js
 samples/*.json
 
 # J.TEST past-exam banks (images and data) are not distributed either.
-banks/jtest-*/
+banks/jtest-*/*
+!banks/jtest-*/img/
