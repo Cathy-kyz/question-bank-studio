@@ -1215,6 +1215,7 @@ const BUILTIN_DOMAINS = DOMAINS;
   // so the same bank shares progress across devices. A bank that duplicates a built-in or another imported bank is dropped.
   async function migrateImportedIds(imported) {
     const stable = window.BankStore.stableId;
+    if (typeof stable !== "function") return imported; // an old cached bank-store.js
     const builtinIds = new Set([builtinBank(), ...n2BuiltinBanks(), ...jtestBuiltinBanks()].filter(Boolean).map((item) => item.id));
     const result = [];
     const taken = new Set(imported.map((item) => item.id));
@@ -1266,8 +1267,10 @@ const BUILTIN_DOMAINS = DOMAINS;
     state.profileId = profiles.active;
     let imported = [];
     try {
-      imported = await migrateImportedIds(await loadImportedBanks());
-    } catch {
+      imported = await loadImportedBanks();
+      try { imported = await migrateImportedIds(imported); } catch (error) { console.error("Bank id migration skipped:", error); }
+    } catch (error) {
+      console.error("Loading imported banks failed:", error);
       state.notice = { text: plain("storageUnavailable"), error: true };
     }
     banks = [builtinBank(), ...n2BuiltinBanks(), ...jtestBuiltinBanks(), ...imported].filter(Boolean);
@@ -1287,7 +1290,8 @@ const BUILTIN_DOMAINS = DOMAINS;
   // Re-read imported banks (for example after banks were pulled from the cloud) without losing the active bank.
   async function reloadBanks() {
     let imported = [];
-    try { imported = await migrateImportedIds(await loadImportedBanks()); } catch { return; }
+    try { imported = await loadImportedBanks(); } catch { return; }
+    try { imported = await migrateImportedIds(imported); } catch (error) { console.error("Bank id migration skipped:", error); }
     const activeId = state.bankId;
     banks = [builtinBank(), ...n2BuiltinBanks(), ...jtestBuiltinBanks(), ...imported].filter(Boolean);
     migrateToTopics();
