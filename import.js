@@ -1,5 +1,5 @@
 (() => {
-  const { normalizeBank, saveImportedBank, loadImportedBanks, removeImportedBank, purgeBankProgress } = window.BankStore;
+  const { normalizeBank, saveImportedBank, loadImportedBanks, removeImportedBank, purgeBankProgress, topicIdOf, topicNameOf, EXAM_TYPES } = window.BankStore;
   const LANG_KEY = "ccarf-language";
   const BANK_KEY = "ccarf-active-bank";
 
@@ -92,6 +92,64 @@
     }
   };
 
+  const GENERIC_PROMPT = [
+    "请把我提供的题目（试卷 + 答案/解析）整理成一个 JSON 文件，只输出 JSON 本身，不要任何说明文字。",
+    "",
+    "【格式】",
+    "顶层：{ \"name\": \"题库名称\", \"topic\": \"主题名称（可省略）\", \"domains\": [ ... ], \"questions\": [ ... ] }",
+    "- topic：同一主题下的题库共用错题本和收藏。省略时归入「自作の問題集」。不要用 JLPT N2、J.TEST、CCAR-F（已被占用）。",
+    "- domains：领域列表 [ { \"id\": \"grammar\", \"en\": \"Grammar\", \"ja\": \"文法\", \"zh\": \"语法\" } ]，可省略（省略时用各题的 category 作为领域名）。",
+    "每道题：{ \"id\": 题库内唯一的编号, \"domain\": \"领域 id\", \"category\": \"领域名（可省略）\", \"prompt\": \"题干\", \"options\": [\"选项1\",\"选项2\",...], \"answer\": \"B\", \"explanation\": \"解析\" }",
+    "",
+    "【规则】",
+    "1. 严格照原文，不要改写、缩写或补充。选项至少 2 个。",
+    "2. answer 写正确选项的字母（\"A\"、\"B\"…），或从 0 开始的序号（0 表示第一个选项）。",
+    "3. prompt、options、explanation 可以是普通字符串，也可以是 { \"en\": \"...\", \"ja\": \"...\", \"zh\": \"...\" }。只有一种语言的题库直接写字符串即可；写对象时 en 必填，缺少的语言会显示英文。",
+    "4. 字符串里可用 <u>下划线</u>、<ruby>漢字<rt>よみ</rt></ruby>、<sup>、<b>、表格 <table class=\"source-table\">。",
+    "5. 需要看图才能答的题，在对应位置写 {img:banks/<题库文件夹>/img/<文件名>.png}（只能是站内相对路径，png/jpg/gif/webp；不要写 http:// 或 ..）。图片由我另行放入。",
+    "6. 答案必须来自答案页；对不上的题，answer 填你的最佳判断，并在 explanation 里写「（要確認）」。",
+    "",
+    "【样例】",
+    SAMPLE_TEXT
+  ].join("\n");
+
+  const TABS = [
+    { id: "jlpt-n2", label: { ja: "JLPT N2", en: "JLPT N2", zh: "JLPT N2" }, format: window.N2_FORMAT, file: "n2-sample.json" },
+    { id: "jtest", label: { ja: "J.TEST", en: "J.TEST", zh: "J.TEST" }, format: window.JTEST_FORMAT, file: "jtest-sample.json" },
+    { id: "generic", label: { ja: "汎用（自作）", en: "Generic (custom)", zh: "通用（自制）" }, format: { fields: FIELDS, sample: SAMPLE_TEXT, prompt: GENERIC_PROMPT }, file: "sample-bank.json" }
+  ];
+  const TAB_KEY = "ccarf-import-tab";
+  let activeTab = TABS.some((tab) => tab.id === localStorage.getItem(TAB_KEY)) ? localStorage.getItem(TAB_KEY) : TABS[0].id;
+  if (TABS.some((tab) => tab.id === window.location.hash.slice(1))) activeTab = window.location.hash.slice(1);
+
+  Object.assign(T.ja, {
+    tabHeading: "試験の種類（主題）を選ぶ", tabHint: "試験の種類によって問題の形式が違うため、種類ごとに取り込み方が分かれています。選んだ種類の形式説明・サンプル・AI用指示文が下に表示されます。",
+    tabTarget: { "jlpt-n2": "JLPT N2 の過去問を取り込みます（主題「JLPT N2」に入り、間違いノートは N2 の全問題集で共通になります）。", jtest: "J.TEST の過去問を取り込みます（主題「J.TEST」に入り、間違いノートは J.TEST の全問題集で共通になります）。", generic: "どの試験にも使える汎用形式です。主題名を決めると、同じ主題の問題集で間違いノートを共用できます。" },
+    topicField: "主題名", topicHelp: "同じ主題名の問題集は、間違いノートとお気に入りを共用します。空欄の場合は「自作の問題集」になります。JLPT N2・J.TEST・CCAR-F は専用形式のため使えません。",
+    previewTopic: "主題", wrongType: "このファイルは「{found}」形式です。上のタブを「{found}」に切り替えてから取り込んでください。",
+    promptHeading: "AI 用の指示文", promptIntro: "試験問題のPDFとこの指示文をAIに渡すと、この形式のJSONを作らせることができます。", copyPrompt: "指示文をコピー", downloadFile: "{file} をダウンロード",
+    jtestHeading: "J.TEST 形式（type: jtest）", jtestIntro: "J.TEST の過去問は、大問・文章・配点・画像を含むこの形式で取り込みます。読解・記述（500点）と聴解（500点）の2科目で、選択式の問題に対応しています。画像は {img:パス} と書き、画像ファイルは banks/jtest-<回>/img/ に置いてください（GitHub に一緒にコミットします）。",
+    topicHeadingSaved: "主題"
+  });
+  Object.assign(T.en, {
+    tabHeading: "Choose the exam type (topic)", tabHint: "Each exam type has its own question format, so each has its own import. The format guide, sample and AI instructions for the selected type are shown below.",
+    tabTarget: { "jlpt-n2": "Import JLPT N2 past papers (stored under the topic “JLPT N2”; the wrong-answer notebook is shared by all N2 banks).", jtest: "Import J.TEST past papers (stored under the topic “J.TEST”; the wrong-answer notebook is shared by all J.TEST banks).", generic: "A generic format for any exam. Give a topic name and every bank with the same topic shares one wrong-answer notebook." },
+    topicField: "Topic name", topicHelp: "Banks with the same topic name share the wrong-answer notebook and favorites. If left empty, “Custom banks” is used. JLPT N2, J.TEST and CCAR-F are reserved for their own formats.",
+    previewTopic: "Topic", wrongType: "This file is in the “{found}” format. Switch to the “{found}” tab above and import it again.",
+    promptHeading: "Instructions for an AI", promptIntro: "Give the exam PDFs and this text to an AI to have it produce JSON in this format.", copyPrompt: "Copy instructions", downloadFile: "Download {file}",
+    jtestHeading: "J.TEST format (type: jtest)", jtestIntro: "Import J.TEST past papers in this format (problem groups, passages, points, images). It has two sections, Reading & Writing (500 points) and Listening (500 points), and supports multiple-choice questions. Write images as {img:path} and put the image files in banks/jtest-<n>/img/ (commit them to GitHub together).",
+    topicHeadingSaved: "Topic"
+  });
+  Object.assign(T.zh, {
+    tabHeading: "选择考试类型（主题）", tabHint: "不同考试的题型不一样，所以按类型分开导入。下面会显示所选类型的格式说明、样例和给 AI 的指示文。",
+    tabTarget: { "jlpt-n2": "导入 JLPT N2 真题（归入主题「JLPT N2」，错题本在所有 N2 题库间共用）。", jtest: "导入 J.TEST 真题（归入主题「J.TEST」，错题本在所有 J.TEST 题库间共用）。", generic: "适用于任何考试的通用格式。填写主题名称后，同一主题下的题库共用错题本。" },
+    topicField: "主题名称", topicHelp: "主题名称相同的题库共用错题本和收藏。留空则归入「自制题库」。JLPT N2、J.TEST、CCAR-F 有专用格式，不能作为主题名。",
+    previewTopic: "主题", wrongType: "此文件是「{found}」格式。请先把上方的 tab 切换到「{found}」再导入。",
+    promptHeading: "给 AI 的指示文", promptIntro: "把试卷 PDF 和这段指示文一起交给 AI，就能让它生成这种格式的 JSON。", copyPrompt: "复制指示文", downloadFile: "下载 {file}",
+    jtestHeading: "J.TEST 格式（type: jtest）", jtestIntro: "J.TEST 真题用这种格式导入（含大题、文章、配点、图片）。分「读解・记述（500 分）」和「听解（500 分）」两个科目，支持选择题。图片写成 {img:路径}，图片文件放到 banks/jtest-<回数>/img/（和代码一起提交到 GitHub）。",
+    topicHeadingSaved: "主题"
+  });
+
   let lang = ["en", "ja", "zh"].includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : "ja";
   let pending = null;
   let pendingRaw = null;
@@ -102,26 +160,46 @@
   const preview = document.getElementById("preview");
   const savedList = document.getElementById("saved-list");
 
+  const tabDoc = () => {
+    const tab = TABS.find((item) => item.id === activeTab);
+    const titles = { "jlpt-n2": t("n2Heading"), jtest: t("jtestHeading"), generic: t("formatHeading") };
+    const intros = { "jlpt-n2": t("n2Intro"), jtest: t("jtestIntro"), generic: t("formatIntro") };
+    return { tab, title: titles[tab.id], intro: intros[tab.id], note: tab.id === "generic" ? t("formatNote") : "" };
+  };
+
+  function renderTabs() {
+    document.getElementById("import-tabs").innerHTML = TABS.map((tab) => `<button class="import-tab ${tab.id === activeTab ? "is-active" : ""}" type="button" role="tab" aria-selected="${tab.id === activeTab}" data-tab="${tab.id}">${esc(tab.label[lang] || tab.label.en)}</button>`).join("");
+    document.querySelectorAll("[data-tab]").forEach((button) => button.addEventListener("click", () => {
+      activeTab = button.dataset.tab;
+      localStorage.setItem(TAB_KEY, activeTab);
+      pending = null; pendingRaw = null; notice = null;
+      applyStaticText();
+      renderPreview();
+    }));
+  }
+
   function applyStaticText() {
     document.documentElement.lang = lang === "ja" ? "ja" : lang === "zh" ? "zh-CN" : "en";
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll(".language-button").forEach((button) => button.classList.toggle("is-active", button.dataset.lang === lang));
-    document.getElementById("format-rows").innerHTML = FIELDS.map((item) => `
-      <tr>
-        <td><code>${esc(item.field)}</code></td>
-        <td><span class="req-pill ${item.req === "required" ? "is-required" : ""}">${item.req === "required" ? t("reqRequired") : t("reqOptional")}</span></td>
-        <td>${esc(item.desc[lang] || item.desc.en)}</td>
-      </tr>`).join("");
-    document.getElementById("sample-code").textContent = SAMPLE_TEXT;
-    const n2 = window.N2_FORMAT;
-    document.getElementById("n2-format-rows").innerHTML = n2.fields.map((item) => `
+    renderTabs();
+    const { tab, title, intro, note } = tabDoc();
+    document.getElementById("tab-target").textContent = T[lang].tabTarget[tab.id];
+    document.getElementById("topic-field").hidden = tab.id !== "generic";
+    document.getElementById("topic-input").placeholder = topicNameOf("general")[lang] || "";
+    document.getElementById("format-title").textContent = title;
+    document.getElementById("format-intro").textContent = intro;
+    document.getElementById("format-note").textContent = note;
+    document.getElementById("format-note").hidden = !note;
+    document.getElementById("format-rows").innerHTML = tab.format.fields.map((item) => `
       <tr>
         <td><code>${esc(item.field)}</code></td>
         <td><span class="req-pill ${item.req === "required" ? "is-required" : ""}">${item.req === "required" ? t("reqRequired") : item.req === "optional" ? t("reqOptional") : esc(item.req)}</span></td>
         <td>${esc(item.desc[lang] || item.desc.en)}</td>
       </tr>`).join("");
-    document.getElementById("n2-sample-code").textContent = n2.sample;
-    document.getElementById("n2-prompt-code").textContent = n2.prompt;
+    document.getElementById("sample-code").textContent = tab.format.sample;
+    document.getElementById("prompt-code").textContent = tab.format.prompt;
+    document.getElementById("download-sample").textContent = t("downloadFile").replace("{file}", tab.file);
   }
 
   function renderNotice() {
@@ -140,12 +218,13 @@
         <dl class="preview-facts">
           <div><dt>${esc(t("previewName"))}</dt><dd>${esc(pick(pending.name))}</dd></div>
           <div><dt>${esc(t("previewQuestions"))}</dt><dd>${pending.questions.length}</dd></div>
-          ${pending.type ? `<div><dt>${esc(t("previewType"))}</dt><dd>JLPT N2</dd></div>` : ""}
+          ${pending.type ? `<div><dt>${esc(t("previewType"))}</dt><dd>${esc(EXAM_TYPES[pending.type]?.label || pending.type)}</dd></div>` : ""}
+          <div><dt>${esc(t("previewTopic"))}</dt><dd>${esc(pick(topicNameOf(topicIdOf(pending))))}</dd></div>
         </dl>
         ${pending.warnings?.length ? `<p class="preview-label">${esc(t("previewWarnings"))}</p><ul class="preview-domains">${pending.warnings.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
         <p class="preview-label">${esc(t("previewDomains"))}</p>
         <ul class="preview-domains">${domains}</ul>
-        <p class="preview-sample">${esc(pick(pending.questions[0].prompt).replace(/<[^>]+>/g, ""))}</p>
+        <p class="preview-sample">${esc(pick(pending.questions[0].prompt).replace(/\{img:[^{}]*\}/g, "🖼").replace(/<[^>]+>/g, ""))}</p>
         <div class="workspace-row">
           <button class="btn btn-primary btn-small" id="save-bank" type="button">${esc(t("saveBank"))}</button>
           <button class="btn btn-quiet btn-small" id="cancel-bank" type="button">${esc(t("cancel"))}</button>
@@ -163,12 +242,16 @@
       savedList.innerHTML = `<p class="empty-note">${esc(t("noBanks"))}</p>`;
       return;
     }
+    document.getElementById("topic-list").innerHTML = [...new Set(banks.map(topicIdOf).filter((id) => id.startsWith("custom:")))]
+      .map((id) => `<option value="${esc(id.slice(7))}"></option>`).join("");
     const active = localStorage.getItem(BANK_KEY);
     if (!banks.length) {
       savedList.innerHTML = `<p class="empty-note">${esc(t("noBanks"))}</p>`;
       return;
     }
-    savedList.innerHTML = banks.map((bank) => `
+    const order = [...new Set(banks.map(topicIdOf))];
+    banks.sort((a, b) => order.indexOf(topicIdOf(a)) - order.indexOf(topicIdOf(b)));
+    savedList.innerHTML = banks.map((bank, index) => `${index === 0 || topicIdOf(banks[index - 1]) !== topicIdOf(bank) ? `<div class="saved-topic">${esc(t("topicHeadingSaved"))}: ${esc(pick(topicNameOf(topicIdOf(bank))))}</div>` : ""}
       <div class="saved-row">
         <div class="saved-info">
           <strong>${esc(pick(bank.name))}</strong>
@@ -190,8 +273,14 @@
       notice = { text: `${t("notJson")} ${error.message}`, error: true };
       return renderPreview();
     }
+    const found = raw && !Array.isArray(raw) && EXAM_TYPES[raw.type] ? raw.type : "generic";
+    if (found !== activeTab) {
+      const foundLabel = TABS.find((tab) => tab.id === found).label[lang];
+      notice = { text: t("wrongType").replace(/\{found\}/g, foundLabel), error: true };
+      return renderPreview();
+    }
     try {
-      pending = normalizeBank(raw, file.name);
+      pending = normalizeBank(raw, file.name, { topic: activeTab === "generic" ? document.getElementById("topic-input").value || undefined : undefined });
       pendingRaw = raw;
       renderPreview();
     } catch (error) {
@@ -200,7 +289,7 @@
     }
   }
 
-  // With tools/serve.js running, a JLPT N2 bank is written into banks/ and registered in banks/manifest.js.
+  // With tools/serve.js running, a JLPT N2 or J.TEST bank is written into banks/ and registered in banks/manifest.js.
   async function saveToBanksFolder(raw) {
     try {
       const status = await fetch("/api/status");
@@ -208,7 +297,7 @@
     } catch {
       return null;
     }
-    const response = await fetch("/api/save-n2", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
+    const response = await fetch("/api/save-bank", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ raw }) });
     return { ok: response.ok, ...(await response.json().catch(() => ({}))) };
   }
 
@@ -216,7 +305,7 @@
     if (!pending) return;
     try {
       let skipped = "";
-      if (pendingRaw?.type === "jlpt-n2") {
+      if (EXAM_TYPES[pendingRaw?.type]) {
         const result = await saveToBanksFolder(pendingRaw);
         if (result?.ok) {
           localStorage.setItem(BANK_KEY, result.id);
@@ -271,24 +360,6 @@
     if (file) handleFile(file);
   });
 
-  document.getElementById("copy-sample").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(SAMPLE_TEXT);
-      document.getElementById("copy-sample").textContent = t("copied");
-    } catch {
-      document.getElementById("copy-sample").textContent = t("copyFailed");
-    }
-    setTimeout(() => { document.getElementById("copy-sample").textContent = t("copySample"); }, 1500);
-  });
-  document.getElementById("download-sample").addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([SAMPLE_TEXT], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "sample-bank.json";
-    link.click();
-    URL.revokeObjectURL(url);
-  });
-
   const copyText = async (buttonId, value, labelKey) => {
     const button = document.getElementById(buttonId);
     try {
@@ -299,13 +370,15 @@
     }
     setTimeout(() => { button.textContent = t(labelKey); }, 1500);
   };
-  document.getElementById("copy-n2-sample").addEventListener("click", () => copyText("copy-n2-sample", window.N2_FORMAT.sample, "copySample"));
-  document.getElementById("copy-n2-prompt").addEventListener("click", () => copyText("copy-n2-prompt", window.N2_FORMAT.prompt, "n2CopyPrompt"));
-  document.getElementById("download-n2-sample").addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([window.N2_FORMAT.sample], { type: "application/json" }));
+  const activeFormat = () => TABS.find((tab) => tab.id === activeTab);
+  document.getElementById("copy-sample").addEventListener("click", () => copyText("copy-sample", activeFormat().format.sample, "copySample"));
+  document.getElementById("copy-prompt").addEventListener("click", () => copyText("copy-prompt", activeFormat().format.prompt, "copyPrompt"));
+  document.getElementById("download-sample").addEventListener("click", () => {
+    const tab = activeFormat();
+    const url = URL.createObjectURL(new Blob([tab.format.sample], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "n2-sample.json";
+    link.download = tab.file;
     link.click();
     URL.revokeObjectURL(url);
   });

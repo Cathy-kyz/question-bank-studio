@@ -572,3 +572,18 @@ body { -webkit-tap-highlight-color: transparent; }
 .n2-section-score strong { font-variant-numeric: tabular-nums; }
 .n2-section-score.is-low { border-color: var(--red); color: var(--red); }
 .n2-section-score.is-total { background: var(--purple-soft); border-color: var(--purple); }
+
+/* Images inside questions, options and passages ({img:path} in the data). */
+.q-image { display: block; max-width: 100%; height: auto; margin: 10px 0; border-radius: 8px; background: #fff; }
+.option .q-image { max-height: 180px; margin: 4px 0; }
+.reading-passage-text .q-image, .n2-reading-instruction .q-image { margin: 12px auto; }
+.bank-tag { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.85; }
+
+/* Import screen: one tab per exam type. */
+.import-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.import-tab { border: 1px solid var(--line, #d9dcec); background: transparent; color: inherit; border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+.import-tab.is-active { background: var(--purple, #6a4cff); border-color: var(--purple, #6a4cff); color: #fff; }
+.import-tab:focus-visible { outline: 2px solid var(--purple, #6a4cff); outline-offset: 2px; }
+.topic-field { margin: 4px 0 12px; }
+.text-input { width: 100%; max-width: 360px; padding: 8px 10px; border: 1px solid var(--line, #d9dcec); border-radius: 8px; font: inherit; background: transparent; color: inherit; }
+.saved-topic { margin: 14px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; opacity: .7; }

@@ -3,10 +3,10 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const { buildN2Bank, writeManifest, root } = require("./n2-builder");
+const { buildExamBank, writeManifest, root, TYPES } = require("./n2-builder");
 
 const port = Number(process.argv[2]) || 8080;
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".md": "text/plain; charset=utf-8" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".md": "text/plain; charset=utf-8" };
 const send = (res, status, body, type = "application/json; charset=utf-8") => {
   res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
   res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -23,6 +23,17 @@ const keyFromName = (name) => {
   const match = String(name || "").match(/((?:19|20)\d{2})\D{0,3}(\d{1,2})/);
   if (!match || Number(match[2]) < 1 || Number(match[2]) > 12) return null;
   return match[1] + match[2].padStart(2, "0");
+};
+// "J.TEST 第144回" -> "144"
+const jtestKeyFromName = (name) => {
+  const match = String(name || "").match(/第\s*(\d{1,4})\s*回/) || String(name || "").match(/(?:#|No\.?|Exam)\s*(\d{1,4})/i) || String(name || "").match(/(\d{2,4})/);
+  return match ? String(Number(match[1])) : null;
+};
+const jtestNamesFor = (key) => ({ en: `J.TEST — Exam ${key}`, ja: `J.TEST 第${key}回`, zh: `J.TEST 第${key}回` });
+// type -> how to find the key in the bank name and how to name the bank
+const KINDS = {
+  "jlpt-n2": { keyFromName, namesFor, hint: 'Include something like "2024年07月".' },
+  jtest: { keyFromName: jtestKeyFromName, namesFor: jtestNamesFor, hint: 'Include something like "第144回".' }
 };
 
 const readBody = (req) => new Promise((resolve, reject) => {
@@ -41,17 +52,20 @@ http.createServer(async (req, res) => {
   if (url.pathname.startsWith("/api/")) {
     if (!localHost(req) || !sameOrigin(req)) return send(res, 403, { error: "forbidden" });
     if (req.method === "GET" && url.pathname === "/api/status") return send(res, 200, { ok: true });
-    if (req.method === "POST" && url.pathname === "/api/save-n2") {
+    if (req.method === "POST" && (url.pathname === "/api/save-bank" || url.pathname === "/api/save-n2")) {
       try {
         const { raw, force } = JSON.parse(await readBody(req));
-        const key = keyFromName(raw?.name);
-        if (!key) return send(res, 422, { error: `Could not find the year and month in the name "${raw?.name}". Include something like "2024年07月".` });
-        const dry = buildN2Bank(key, raw, namesFor(key), { dryRun: true });
+        const type = raw?.type;
+        const kind = KINDS[type];
+        if (!kind) return send(res, 422, { error: `Only "jlpt-n2" and "jtest" files can be saved into banks/ (got "${type}").` });
+        const key = kind.keyFromName(raw?.name);
+        if (!key) return send(res, 422, { error: `Could not find the exam number in the name "${raw?.name}". ${kind.hint}` });
+        const dry = buildExamBank(type, key, raw, kind.namesFor(key), { dryRun: true });
         if (dry.warnings.length && !force) return send(res, 422, { error: "warnings", warnings: dry.warnings, key });
-        const existed = fs.existsSync(path.join(root, "banks", `n2-${key}`));
-        const { count, warnings } = buildN2Bank(key, raw, namesFor(key));
-        console.log(`${existed ? "updated" : "added"} banks/n2-${key} (${count} questions)`);
-        return send(res, 200, { id: `n2-${key}`, count, warnings, replaced: existed });
+        const existed = fs.existsSync(path.join(root, "banks", `${TYPES[type].dir}-${key}`));
+        const { id, count, warnings } = buildExamBank(type, key, raw, kind.namesFor(key));
+        console.log(`${existed ? "updated" : "added"} banks/${id} (${count} questions)`);
+        return send(res, 200, { id, count, warnings, replaced: existed });
       } catch (error) {
         return send(res, 400, { error: error.message });
       }

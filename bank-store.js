@@ -33,7 +33,48 @@
     return null;
   };
 
-  // ---- JLPT N2 format ("type": "jlpt-n2") ---------------------------------------------------------
+  // ---- Topics ---------------------------------------------------------------------------------
+  // A topic groups the banks of one kind of exam. The wrong-answer notebook and favorites are shared inside a topic.
+  const BUILTIN_TOPICS = {
+    "ccar-f": { en: "CCAR-F", ja: "CCAR-F", zh: "CCAR-F" },
+    "jlpt-n2": { en: "JLPT N2", ja: "JLPT N2", zh: "JLPT N2" },
+    jtest: { en: "J.TEST", ja: "J.TEST", zh: "J.TEST" },
+    general: { en: "Custom banks", ja: "自作の問題集", zh: "自制题库" }
+  };
+  const topicIdOf = (bank) => {
+    if (!bank) return "general";
+    if (bank.id === "builtin") return "ccar-f";
+    if (bank.type === "jlpt-n2" || bank.type === "jtest") return bank.type;
+    return bank.topic || "general";
+  };
+  const topicNameOf = (id) => BUILTIN_TOPICS[id] || (() => { const name = String(id).replace(/^custom:/, ""); return { en: name, ja: name, zh: name }; })();
+  const isReservedTopicName = (name) => {
+    const lower = name.toLowerCase();
+    return Object.entries(BUILTIN_TOPICS).some(([id, label]) => id === lower || Object.values(label).some((item) => item.toLowerCase() === lower));
+  };
+  // A custom topic name from the import screen or the "topic" field of a generic file.
+  const customTopicId = (value) => {
+    const name = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+    if (!name) return null;
+    if (name.length > 40) throw new Error('"topic" must be 40 characters or fewer.');
+    if (isReservedTopicName(name)) throw new Error(`"${name}" is a built-in topic name. Choose another topic name for a generic file; JLPT N2 and J.TEST files use their own format.`);
+    return `custom:${name}`;
+  };
+
+  // ---- Images -----------------------------------------------------------------------------------
+  // Text fields may contain {img:path}. Only relative paths to image files inside this site are allowed.
+  const IMG_TOKEN = /\{img:([^{}]*)\}/g;
+  const SAFE_IMG_PATH = /^(?!.*\.\.)(?![\\/])[A-Za-z0-9_\-./%]+\.(?:png|jpe?g|gif|webp)$/i;
+  const checkImages = (value, where) => {
+    const strings = typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).filter((item) => typeof item === "string") : [];
+    strings.forEach((text) => {
+      for (const match of text.matchAll(IMG_TOKEN)) {
+        if (!SAFE_IMG_PATH.test(match[1].trim())) throw new Error(`${where}: image path "${match[1]}" is not allowed. Use a relative path such as banks/jtest-144/img/q01.png (png, jpg, gif or webp).`);
+      }
+    });
+  };
+
+  // ---- Exam formats ("type": "jlpt-n2" or "jtest") ----------------------------------------------
   const N2_SECTIONS = {
     "language-knowledge": { scoreSection: "knowledgeGrammar", prefix: "L", label: { en: "Language Knowledge (Vocabulary and Kanji)", ja: "言語知識（文字・語彙）", zh: "语言知识（文字・词汇）" } },
     grammar: { scoreSection: "knowledgeGrammar", prefix: "G", label: { en: "文法", ja: "文法" } },
@@ -41,6 +82,21 @@
     listening: { scoreSection: "listening", prefix: "S", label: { en: "聴解", ja: "聴解" } }
   };
   const N2_STANDARD_RAW_MAX = { knowledgeGrammar: 58, reading: 57, listening: 58 };
+  // J.TEST: 読解・記述 500 points + 聴解 500 points, 1000 in total. No pass line is built in.
+  const JTEST_SECTIONS = {
+    reading: { scoreSection: "reading", prefix: "R", label: { en: "Reading & Writing", ja: "読解・記述", zh: "读解・记述" } },
+    listening: { scoreSection: "listening", prefix: "S", label: { en: "Listening", ja: "聴解", zh: "听力" } }
+  };
+  const EXAM_TYPES = {
+    "jlpt-n2": {
+      type: "jlpt-n2", label: "JLPT N2", sections: N2_SECTIONS, rawMax: N2_STANDARD_RAW_MAX, plainListeningLabels: false, numberPrefix: (no) => `問題${no}　`,
+      scoring: () => ({ scaleMax: 180, passTotal: 90, sectionMin: 19 }), sectionScoreMax: 60
+    },
+    jtest: {
+      type: "jtest", label: "J.TEST", sections: JTEST_SECTIONS, rawMax: { reading: 500, listening: 500 }, plainListeningLabels: true, allowShortTotals: true, numberPrefix: (no) => `（${no}）　`,
+      scoring: () => ({ scaleMax: 1000, passTotal: null, sectionMin: null }), sectionScoreMax: 500
+    }
+  };
   const pad2 = (value) => (/^\d+$/.test(String(value)) ? String(value).padStart(2, "0") : String(value));
   const plainString = (value) => (typeof value === "string" ? value : "");
   // {漢字|よみ} becomes ruby; （注１） becomes a superscript unless the line starts with it (footnote lines).
@@ -48,8 +104,8 @@
     .replace(/\{([^{}|]+)\|([^{}|]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>")
     .split("\n").map((line) => (/^（注[０-９0-9]+）/.test(line) ? line : line.replace(/(?<!<sup>)（注[０-９0-9]+）(?!<\/sup>)/g, "<sup>$&</sup>"))).join("\n");
 
-  function normalizeN2Bank(raw, fileName) {
-    if (!Array.isArray(raw.sections) || !raw.sections.length) throw new Error('A "jlpt-n2" file needs a non-empty "sections" array.');
+  function normalizeExamBank(raw, fileName, spec) {
+    if (!Array.isArray(raw.sections) || !raw.sections.length) throw new Error(`A "${spec.type}" file needs a non-empty "sections" array.`);
     const questions = [];
     const problems = [];
     const passageGroups = {};
@@ -64,8 +120,8 @@
 
     raw.sections.forEach((section, sIndex) => {
       const sWhere = `sections[${sIndex}]`;
-      const meta = N2_SECTIONS[section?.id];
-      if (!meta) throw new Error(`${sWhere}: "id" must be one of ${Object.keys(N2_SECTIONS).join(", ")}.`);
+      const meta = spec.sections[section?.id];
+      if (!meta) throw new Error(`${sWhere}: "id" must be one of ${Object.keys(spec.sections).join(", ")}.`);
       if (seenSections.has(section.id)) throw new Error(`${sWhere}: section "${section.id}" appears twice.`);
       seenSections.add(section.id);
       if (!Array.isArray(section.problems) || !section.problems.length) throw new Error(`${sWhere} needs a non-empty "problems" array.`);
@@ -76,6 +132,7 @@
         const title = listening && !problem.title.startsWith("聴解") ? `聴解　${problem.title}` : problem.title;
         const problemNo = (problem.title.match(/[0-9０-９]+/)?.[0] || String(pIndex + 1)).replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 65296));
         const instruction = n2Markup(problem.instruction);
+        checkImages(problem.instruction, `${pWhere}.instruction`);
         const weight = problem.weight;
         if (weight != null && !(typeof weight === "number" && weight > 0)) throw new Error(`${pWhere}: "weight" must be a positive number (points per question).`);
         if (weight == null) warnings.push(`${pWhere} (${problem.title}): no "weight", so 1 point per question is used.`);
@@ -111,6 +168,7 @@
         blocks.forEach((block, bIndex) => {
           const bWhere = hasPassages ? `${pWhere}.passages[${bIndex}]` : pWhere;
           if (hasPassages && !plainString(block.text).trim()) throw new Error(`${bWhere} needs "text" (the passage).`);
+          if (hasPassages) checkImages(block.text, `${bWhere}.text`);
           if (!Array.isArray(block.questions) || !block.questions.length) throw new Error(`${bWhere} needs a non-empty "questions" array.`);
           const blockIds = [];
           const prompts = {};
@@ -121,6 +179,9 @@
             if (ids.has(id)) throw new Error(`${where}: duplicate question number ${item.no}.`);
             ids.add(id);
             const stem = n2Markup(item.prompt);
+            checkImages(item.prompt, `${where}.prompt`);
+            item.options.forEach((option, oIndex) => checkImages(option, `${where}.options[${oIndex}]`));
+            checkImages(item.explanation, `${where}.explanation`);
             if (!stem.trim() && !listening) throw new Error(`${where} needs "prompt".`);
             if (!Array.isArray(item.options) || item.options.length < 2) throw new Error(`${where} needs at least two "options".`);
             if (item.options.some((option) => typeof option !== "string")) throw new Error(`${where}: every option must be a string.`);
@@ -129,7 +190,7 @@
             if (!Number.isInteger(answer) || answer < 0 || answer >= item.options.length) throw new Error(`${where}: "answer" must be the printed choice number, 1 to ${item.options.length}.`);
             const points = item.weight != null ? item.weight : (weight ?? 1);
             if (!(typeof points === "number" && points > 0)) throw new Error(`${where}: "weight" must be a positive number.`);
-            const shown = hasPassages ? `問題${item.no}　${stem}` : stem;
+            const shown = hasPassages ? `${spec.numberPrefix(item.no)}${stem}` : stem;
             const explanation = plainString(item.explanation);
             const question = {
               id,
@@ -143,7 +204,7 @@
               scoreSection: meta.scoreSection,
               scoreWeight: points
             };
-            if (!hasPassages) question.label = item.label != null ? String(item.label) : listening ? `${item.no}番` : String(item.no);
+            if (!hasPassages) question.label = item.label != null ? String(item.label) : listening && !spec.plainListeningLabels ? `${item.no}番` : String(item.no);
             totals[meta.scoreSection] = (totals[meta.scoreSection] || 0) + points;
             questions.push(question);
             blockIds.push(id);
@@ -168,33 +229,36 @@
     });
 
     const sections = {};
-    Object.keys(N2_STANDARD_RAW_MAX).forEach((key) => {
+    Object.keys(spec.rawMax).forEach((key) => {
       const total = Math.round((totals[key] || 0) * 10) / 10;
-      sections[key] = { rawMax: total, scoreMax: 60 };
-      if (totals[key] != null && Math.abs(total - N2_STANDARD_RAW_MAX[key]) > 0.05) {
-        warnings.push(`Section "${key}" adds up to ${total} points (the usual total is ${N2_STANDARD_RAW_MAX[key]}). Check the "weight" values.`);
+      sections[key] = { rawMax: total, scoreMax: spec.sectionScoreMax };
+      if (totals[key] != null && (spec.allowShortTotals ? total > spec.rawMax[key] + 0.05 : Math.abs(total - spec.rawMax[key]) > 0.05)) {
+        warnings.push(`Section "${key}" adds up to ${total} points (the usual total is ${spec.rawMax[key]}). Check the "weight" values.`);
       }
     });
-    const domains = Object.entries(N2_SECTIONS)
+    const domains = Object.entries(spec.sections)
       .filter(([id]) => seenSections.has(id))
       .map(([id, meta]) => ({ id, ...meta.label, weight: questions.filter((question) => question.domain === id).length }));
     return {
       id: `imported-${Date.now().toString(36)}`,
       builtin: false,
-      type: "jlpt-n2",
+      type: spec.type,
+      topic: spec.type,
       name,
       domains,
       questions,
       problems,
       passageGroups,
-      scoring: { scaleMax: 180, passTotal: 90, sectionMin: 19, sections },
+      scoring: { ...spec.scoring(), sections },
       warnings
     };
   }
 
   // Validates a user-supplied bank and converts it to the internal shape; throws a readable error otherwise.
-  function normalizeBank(raw, fileName) {
-    if (raw && !Array.isArray(raw) && raw.type === "jlpt-n2") return normalizeN2Bank(raw, fileName);
+  function normalizeBank(raw, fileName, options = {}) {
+    if (raw && !Array.isArray(raw) && EXAM_TYPES[raw.type]) return normalizeExamBank(raw, fileName, EXAM_TYPES[raw.type]);
+    if (raw && !Array.isArray(raw) && raw.type != null && raw.type !== "generic") throw new Error(`Unknown "type": "${raw.type}". Use "jlpt-n2", "jtest", or omit "type" for a generic bank.`);
+    const topic = customTopicId(options.topic ?? raw?.topic);
     const source = Array.isArray(raw) ? raw : raw?.questions;
     if (!Array.isArray(source) || !source.length) throw new Error('The file needs a non-empty "questions" array.');
     const seen = new Set();
@@ -206,6 +270,9 @@
       if (item.domain == null || item.domain === "") throw new Error(`${where} needs a "domain".`);
       const prompt = localized(item.prompt);
       if (!prompt) throw new Error(`${where} needs "prompt" text (at least "en").`);
+      checkImages(item.prompt, `${where}.prompt`);
+      (Array.isArray(item.options) ? item.options : []).forEach((option, oIndex) => checkImages(option, `${where}.options[${oIndex}]`));
+      checkImages(item.explanation, `${where}.explanation`);
       if (!Array.isArray(item.options) || item.options.length < 2) throw new Error(`${where} needs at least two "options".`);
       const options = item.options.map((option) => localized(option));
       if (options.some((option) => !option)) throw new Error(`${where} has an empty option.`);
@@ -234,6 +301,7 @@
     return {
       id: `imported-${Date.now().toString(36)}`,
       builtin: false,
+      topic: topic || "general",
       name: localized(raw?.name) || { en: fileName.replace(/\.json$/i, "") },
       domains,
       questions
@@ -244,8 +312,17 @@
   function purgeBankProgress(id) {
     let data = {};
     try { data = JSON.parse(localStorage.getItem(DATA_KEY) || "{}"); } catch {}
-    Object.values(data).forEach((scope) => delete scope[id]);
+    Object.values(data).forEach((scope) => {
+      delete scope[id];
+      // Wrong-answer and favorite entries of a topic are keyed "<bankId>::<questionId>".
+      Object.entries(scope).forEach(([scopeKey, part]) => {
+        if (!scopeKey.startsWith("topic:")) return;
+        ["wrongBook", "favorites"].forEach((name) => {
+          Object.keys(part?.[name] || {}).forEach((key) => { if (key.startsWith(`${id}::`)) delete part[name][key]; });
+        });
+      });
+    });
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
   }
-  window.BankStore = { loadImportedBanks, saveImportedBank, removeImportedBank, normalizeBank, purgeBankProgress };
+  window.BankStore = { loadImportedBanks, saveImportedBank, removeImportedBank, normalizeBank, purgeBankProgress, topicIdOf, topicNameOf, EXAM_TYPES, BUILTIN_TOPICS, IMG_TOKEN, SAFE_IMG_PATH };
 })();

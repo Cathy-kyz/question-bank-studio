@@ -7,6 +7,8 @@ const BUILTIN_DOMAINS = DOMAINS;
   const DATA_KEY = "ccarf-data";
   const PROFILES_KEY = "ccarf-profiles";
   const BANK_KEY = "ccarf-active-bank";
+  const TOPIC_BANKS_KEY = "ccarf-topic-banks";
+  const TOPICS_FLAG = "ccarf-topics-migrated";
   const LEGACY_KEYS = { stats: "ccarf-stats", wrongBook: "ccarf-wrong-book", practice: "ccarf-practice-record", favorites: "ccarf-favorites", resume: "ccarf-resumable-session" };
   const translateQuestion = (question) => {
     const translation = window.QUESTION_TRANSLATIONS?.[question.id];
@@ -28,6 +30,9 @@ const BUILTIN_DOMAINS = DOMAINS;
   const n2BuiltinBanks = () => (window.N2_BANK_KEYS || []).map((key) => [`n2-${key}`, window[`N2_${key}_BANK`]])
     .filter(([, source]) => source)
     .map(([id, source]) => ({ ...source, id, type: "jlpt-n2", builtin: true }));
+  const jtestBuiltinBanks = () => (window.JTEST_BANK_KEYS || []).map((key) => [`jtest-${key}`, window[`JTEST_${key}_BANK`]])
+    .filter(([, source]) => source)
+    .map(([id, source]) => ({ ...source, id, type: "jtest", builtin: true }));
   // The active bank drives QUESTION_BANK and DOMAINS; progress is scoped by profile and bank.
   let banks = [];
   let bank = null;
@@ -56,7 +61,7 @@ const BUILTIN_DOMAINS = DOMAINS;
       best: "Mock-exam best", noScore: "No score yet", disclaimer: "The 144 source questions, choices, and explanations are available in English, Japanese, and Simplified Chinese.", missingTranslation: { ja: "日本語訳は未登録です。英語原文を表示します。", zh: "尚未提供中文翻译，以下显示英文原文。" },
       practice: "Study mode", mock: "Mock exam", wrongMode: "Wrong-answer practice", backHome: "Study home", question: "Question", of: "of", check: "Check answer", next: "Next question", previous: "Previous", finish: "View results", correct: "Correct", incorrect: "Incorrect", answer: "Answer", unanswered: "Not answered", finishConfirm: "Some questions are unanswered. Submit for scoring now?", endConfirm: "End the session and score it now?", resultTitle: "Your results", scoreLabel: "Score", pass: "PASS · 720 points required", fail: "NOT PASSED · 720 points required", correctCount: "correct", review: "Review answers", retry: "Try again", home: "Back to home", completed: "completed", remaining: "Time remaining", timeUp: "Time is up. Your answers have been scored.", total: "Total", strong: "Excellent work. Review the reasoning to reinforce your judgment.", good: "Good progress. Review the explanations for missed domains.", keepGoing: "Review the explanations, then try these scenarios again.", questionMap: "Question navigator", explanation: "Explanation", selected: "Your answer", correctOption: "Correct option", scoreSaved: "New mock-exam best", restartNotice: "Start a new session? Current progress will not be saved.", practiceProgress: "Practice progress", practiceProgressIntro: "Answered questions stay marked across all domains.", answeredLabel: "answered", accuracyLabel: "Accuracy", clearPractice: "Clear practice record", clearPracticeConfirm: "Clear all practice records? Marks on every question will be removed. The wrong-answer notebook is not affected.", practicedMark: "Answered", lastCorrect: "last correct", lastWrong: "last incorrect", favorite: "Favorite", favorited: "Favorited", favoritesHeading: "Favorites", favoritesCount: "saved questions", startFavorites: "Practice favorites", favoritesEmpty: "No favorites yet. Tap ☆ Favorite on any question to save it here.", favoritesMode: "Favorites practice", openList: "Open →", mockDomainNote: "Questions are drawn from the domain selected above.", scenarioExamNote: "Real exam format: 4 of the 6 scenarios are drawn at random, with 15 questions each (60 total, 120 minutes). Mistakes feed the wrong-answer notebook as usual.", scenarioLabel: "Scenario", wrongTimes: "Wrong {n}×", correctTimes: "Correct {n}/3", nextScenario: "Next scenario", scenarioStepOf: "Scenario {n} of {total}",
       profileLabel: "Profile", profileHint: "Each profile keeps its own progress, wrong-answer notebook, favorites and best scores.", addProfile: "+ Add", deleteProfile: "Delete", defaultProfile: "Default", newProfilePrompt: "Name for the new profile", deleteProfileConfirm: "Delete the profile \"{name}\" and all of its saved progress? This cannot be undone.",
-      bankLabel: "Question bank", importBank: "Import JSON", deleteBank: "Delete bank", bankHint: "Imported banks are stored in this browser. Progress is kept separately for each bank.", importDone: "Imported {count} questions.", importFailed: "Import failed:", deleteBankConfirm: "Delete this question bank and all progress saved for it?", storageUnavailable: "This browser cannot store imported question banks."
+      bankLabel: "Question bank", topicLabel: "Topic", sharedInTopic: "shared by every bank in “{topic}”", importBank: "Import JSON", deleteBank: "Delete bank", bankHint: "Imported banks are stored in this browser. Progress is kept separately for each bank.", importDone: "Imported {count} questions.", importFailed: "Import failed:", deleteBankConfirm: "Delete this question bank and all progress saved for it?", storageUnavailable: "This browser cannot store imported question banks."
     },
     ja: {
       footer: "個人学習用の問題集",
@@ -73,7 +78,7 @@ const BUILTIN_DOMAINS = DOMAINS;
       best: "模擬テスト最高点", noScore: "未記録", disclaimer: "ユーザー提供の144問について、問題文・選択肢・解説を英語・日本語・簡体字中国語で収録しています。", missingTranslation: { ja: "日本語訳は未登録です。英語原文を表示します。", zh: "中国語訳は未登録です。英語原文を表示します。" },
       practice: "学習モード", mock: "模擬テスト", wrongMode: "間違い問題の復習", backHome: "学習ホーム", question: "問題", of: "/", check: "回答を確認", next: "次の問題", previous: "前へ", finish: "結果を見る", correct: "正解です", incorrect: "不正解です", answer: "正解", unanswered: "未回答", finishConfirm: "未回答の問題があります。このまま採点しますか？", endConfirm: "テストを終了して採点しますか？", resultTitle: "今回の結果", scoreLabel: "得点", pass: "合格（720点以上）", fail: "不合格（合格基準：720点）", correctCount: "正解", review: "振り返り", retry: "もう一度挑戦", home: "ホームに戻る", completed: "完了", remaining: "残り時間", timeUp: "時間終了です。回答を採点しました。", min: "分", total: "合計", strong: "素晴らしい結果です。判断の根拠も確認して定着させましょう。", good: "順調です。間違えた領域の解説を確認しましょう。", keepGoing: "解説を読み、もう一度シナリオに挑戦しましょう。", questionMap: "問題一覧", explanation: "解説", selected: "あなたの回答", correctOption: "正解の選択肢", scoreSaved: "模擬テストの自己ベストを更新", restartNotice: "新しい問題セットを開始しますか？現在の進捗は保存されません。", practiceProgress: "学習の進捗", practiceProgressIntro: "回答済みの問題は、領域を切り替えても印が残ります。", answeredLabel: "回答済み", accuracyLabel: "正答率", clearPractice: "回答記録を消去", clearPracticeConfirm: "すべての回答記録を消去しますか？全問題の印が消えます。間違い問題ノートは変わりません。", practicedMark: "回答済み", lastCorrect: "前回正解", lastWrong: "前回不正解", favorite: "お気に入り", favorited: "お気に入り済み", favoritesHeading: "お気に入り", favoritesCount: "問を保存", startFavorites: "お気に入りを練習", favoritesEmpty: "まだお気に入りはありません。問題の「お気に入り」を押すとここに保存されます。", favoritesMode: "お気に入りの練習", openList: "開く →", mockDomainNote: "問題は上で選んだ領域から抽出されます。", scenarioExamNote: "本番形式：6つのシナリオから4つをランダムに選び、各15問（計60問・120分）を出題します。間違えた問題は通常どおり間違い問題ノートに保存されます。", scenarioLabel: "シナリオ", wrongTimes: "不正解 {n}回", correctTimes: "正解 {n}/3回", nextScenario: "次のシナリオへ", scenarioStepOf: "シナリオ {n} / {total}",
       profileLabel: "利用者", profileHint: "利用者ごとに、進捗・間違い問題ノート・お気に入り・模擬テストの最高点を別々に保存します。", addProfile: "追加", deleteProfile: "削除", defaultProfile: "既定", newProfilePrompt: "新しい利用者の名前", deleteProfileConfirm: "利用者「{name}」と、その保存済みの進捗をすべて削除しますか？元に戻せません。",
-      bankLabel: "問題集", importBank: "JSONを取り込む", deleteBank: "問題集を削除", bankHint: "取り込んだ問題集はこのブラウザーに保存されます。問題集ごとに進捗を分けて保存します。", importDone: "{count}問を取り込みました。", importFailed: "取り込みに失敗しました：", deleteBankConfirm: "この問題集と、問題集ごとに保存された進捗をすべて削除しますか？", storageUnavailable: "このブラウザーでは取り込んだ問題集を保存できません。"
+      bankLabel: "問題集", topicLabel: "主題", sharedInTopic: "「{topic}」の全問題集で共通", importBank: "JSONを取り込む", deleteBank: "問題集を削除", bankHint: "取り込んだ問題集はこのブラウザーに保存されます。問題集ごとに進捗を分けて保存します。", importDone: "{count}問を取り込みました。", importFailed: "取り込みに失敗しました：", deleteBankConfirm: "この問題集と、問題集ごとに保存された進捗をすべて削除しますか？", storageUnavailable: "このブラウザーでは取り込んだ問題集を保存できません。"
     },
     zh: {
       footer: "个人学习题库",
@@ -90,14 +95,14 @@ const BUILTIN_DOMAINS = DOMAINS;
       best: "模拟测试最高分", noScore: "暂无记录", disclaimer: "已为用户提供的 144 道题目收录英文、日语和简体中文版本，包含题干、选项和解析。", missingTranslation: { ja: "尚未提供日语翻译，以下显示英文原文。", zh: "尚未提供中文翻译，以下显示英文原文。" },
       practice: "学习模式", mock: "模拟测试", wrongMode: "错题复习", backHome: "学习主页", question: "题目", of: "/", check: "查看答案", next: "下一题", previous: "上一题", finish: "查看结果", correct: "回答正确", incorrect: "回答错误", answer: "正确答案", unanswered: "未作答", finishConfirm: "仍有未作答题目。要现在评分吗？", endConfirm: "要结束测试并评分吗？", resultTitle: "本次结果", scoreLabel: "得分", pass: "合格（720 分及以上）", fail: "未合格（合格线：720 分）", correctCount: "正确", review: "答题回顾", retry: "再试一次", home: "返回主页", completed: "已完成", remaining: "剩余时间", timeUp: "时间到，已对答案评分。", total: "共计", strong: "表现出色！请再回顾判断依据，巩固理解。", good: "进展不错。建议查看答错领域的解析。", keepGoing: "阅读解析后，再次挑战这些场景题。", questionMap: "题目导航", explanation: "解析", selected: "你的答案", correctOption: "正确选项", scoreSaved: "刷新了模拟测试最高分", restartNotice: "开始新题组？当前进度不会保存。", practiceProgress: "做题进度", practiceProgressIntro: "做过的题会一直打上标记，切换领域也不会丢失。", answeredLabel: "已做", accuracyLabel: "正确率", clearPractice: "清空做题记录", clearPracticeConfirm: "确定清空所有做题记录吗？所有题目的标记都会消失。错题本不受影响。", practicedMark: "已做", lastCorrect: "上次答对", lastWrong: "上次答错", favorite: "收藏", favorited: "已收藏", favoritesHeading: "收藏夹", favoritesCount: "道题已收藏", startFavorites: "练习收藏", favoritesEmpty: "还没有收藏。在题目上点击“收藏”即可保存到这里。", favoritesMode: "收藏练习", openList: "打开 →", mockDomainNote: "题目从上方选择的领域中抽取。", scenarioExamNote: "仿真考试格式：从 6 个场景中随机抽取 4 个，每个场景 15 题（共 60 题，限时 120 分钟）。答错的题目照常进入错题本。", scenarioLabel: "场景", wrongTimes: "答错 {n} 次", correctTimes: "答对 {n}/3 次", nextScenario: "下一个场景", scenarioStepOf: "场景 {n} / {total}",
       profileLabel: "用户", profileHint: "每位用户的做题进度、错题本、收藏和模拟测试最高分各自独立保存。", addProfile: "新增", deleteProfile: "删除", defaultProfile: "默认", newProfilePrompt: "新用户的名称", deleteProfileConfirm: "确定删除用户「{name}」及其全部已保存的进度吗？此操作无法撤销。",
-      bankLabel: "题库", importBank: "导入 JSON", deleteBank: "删除题库", bankHint: "导入的题库保存在此浏览器中，每个题库的进度分开保存。", importDone: "已导入 {count} 道题目。", importFailed: "导入失败：", deleteBankConfirm: "确定删除此题库及其全部做题数据吗？", storageUnavailable: "当前浏览器无法保存导入的题库。"
+      bankLabel: "题库", topicLabel: "主题", sharedInTopic: "「{topic}」下所有题库共用", importBank: "导入 JSON", deleteBank: "删除题库", bankHint: "导入的题库保存在此浏览器中，每个题库的进度分开保存。", importDone: "已导入 {count} 道题目。", importFailed: "导入失败：", deleteBankConfirm: "确定删除此题库及其全部做题数据吗？", storageUnavailable: "当前浏览器无法保存导入的题库。"
     }
   };
 
   const n2Ui = {
     en: {
       n2ExamHint: "Weighted estimate · 180 points · not an official score",
-      n2Best: "N2 estimated best",
+      n2Best: "N2 estimated best", n2BestJtest: "J.TEST estimated best", n2EstimateNoteJtest: "Estimated from this weighted sample; not an official J.TEST score.", n2SecReadingJtest: "Reading & writing",
       n2Estimated: "Estimated weighted score",
       n2EstimateNote: "Estimated from this short weighted sample; not an official JLPT score or pass/fail result.",
       n2WeightedPoints: "Weighted points in this quiz: {earned}/{available}",
@@ -109,7 +114,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     },
     ja: {
       n2ExamHint: "加重換算の推定得点 · 180点満点・公式得点ではありません",
-      n2Best: "N2推定最高点",
+      n2Best: "N2推定最高点", n2BestJtest: "J.TEST推定最高点", n2EstimateNoteJtest: "今回の問題セットから算出した推定値です。公式のJ.TEST得点ではありません。", n2SecReadingJtest: "読解・記述",
       n2Estimated: "配点比率による推定得点",
       n2EstimateNote: "今回の問題セットから算出した推定値です。公式のJLPT得点・合否判定ではありません。",
       n2WeightedPoints: "今回の加重点：{earned}/{available}",
@@ -121,7 +126,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     },
     zh: {
       n2ExamHint: "按题型加权估算 · 满分180分（非官方成绩）",
-      n2Best: "N2估算最高分",
+      n2Best: "N2估算最高分", n2BestJtest: "J.TEST估算最高分", n2EstimateNoteJtest: "根据本次抽题的加权正确率估算，不是官方J.TEST成绩。", n2SecReadingJtest: "读解・记述",
       n2Estimated: "加权估算分",
       n2EstimateNote: "根据本次抽题的加权正确率估算，不是官方JLPT成绩，也不作合格判定。",
       n2WeightedPoints: "本次加权得分：{earned}/{available}",
@@ -156,20 +161,27 @@ const BUILTIN_DOMAINS = DOMAINS;
 
   const languages = [["EN", "en"], ["日本語", "ja"], ["中文", "zh"]];
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const formattedPassageText = (value) => escapeHtml(value)
+  // {img:relative/path.png} becomes an image. Only paths that pass the same check as at import time are used.
+  const withImages = (html) => html.replace(window.BankStore.IMG_TOKEN, (match, path) => {
+    const src = path.trim();
+    return window.BankStore.SAFE_IMG_PATH.test(src) ? `<img class="q-image" src="${src}" alt="" loading="lazy" decoding="async">` : "";
+  });
+  const stripImages = (value) => value.replace(window.BankStore.IMG_TOKEN, "");
+  const formattedPassageText = (value) => withImages(escapeHtml(value)
     .replace(/&lt;table class=&quot;source-table&quot;&gt;/g, '<table class="source-table">')
-    .replace(/&lt;(\/?)(u|sup|ruby|rt|b|table|tr|th|td)&gt;/g, "<$1$2>");
+    .replace(/&lt;(\/?)(u|sup|ruby|rt|b|table|tr|th|td)&gt;/g, "<$1$2>"));
   const compare = (valueForLanguage) => `<span class="translation-list">${languages.map(([label, code]) => `<span class="translation"><b>${label}</b><span>${valueForLanguage(code)}</span></span>`).join("")}</span>`;
   const tr = (key, vars = {}) => {
     const fill = (value) => value.replace(/\{(\w+)\}/g, (match, name) => vars[name] ?? match);
-    const valueFor = (language) => ui[language][key] ?? n2Ui[language][key];
+    const variant = bank?.type === "jtest" ? `${key}Jtest` : null;
+    const valueFor = (language) => (variant && (ui[language][variant] ?? n2Ui[language][variant])) ?? ui[language][key] ?? n2Ui[language][key];
     return state.language === "all" ? compare((language) => fill(valueFor(language))) : fill(valueFor(state.language));
   };
-  const text = (item) => bank?.type === "jlpt-n2"
+  const text = (item) => isExamType(bank)
     ? formattedPassageText(item.ja || item.en || "")
     : state.language === "all"
-      ? compare((language) => escapeHtml(item[language] || (language === "en" ? item.en : ui.en.missingTranslation[language])))
-      : escapeHtml(item[state.language] || item.en || "");
+      ? compare((language) => withImages(escapeHtml(item[language] || (language === "en" ? item.en : ui.en.missingTranslation[language]))))
+      : withImages(escapeHtml(item[state.language] || item.en || ""));
   const explanationText = (question, optionOrder) => typeof question.explanationSource === "string"
     ? escapeHtml(question.explanationSource)
     : text(remapOptionReferences(question.explanation, optionOrder));
@@ -188,18 +200,20 @@ const BUILTIN_DOMAINS = DOMAINS;
         (match, prefix, labels) => `${prefix}${labels.replace(/[A-D]/g, remapLetter)}`);
     return Object.fromEntries(Object.entries(item).map(([language, value]) => [language, remapText(value)]));
   };
-  const plainText = (item) => bank?.type === "jlpt-n2"
-    ? escapeHtml(item.ja || item.en || "")
+  const plainText = (item) => isExamType(bank)
+    ? escapeHtml(stripImages(item.ja || item.en || ""))
     : state.language === "all"
-      ? languages.map(([, language]) => escapeHtml(item[language] || item.en)).join(" / ")
-      : escapeHtml(item[state.language] || item.en || "");
+      ? languages.map(([, language]) => escapeHtml(stripImages(item[language] || item.en))).join(" / ")
+      : escapeHtml(stripImages(item[state.language] || item.en || ""));
   const plain = (key) => ui[state.language === "all" ? "en" : state.language][key];
   const domain = (id) => DOMAINS.find((entry) => entry.id === id);
-  const isN2Bank = () => bank?.type === "jlpt-n2";
+  // "Exam banks" (JLPT N2, J.TEST) have sections, problem tabs, passages and point scoring.
+  const isExamType = (item) => item?.type === "jlpt-n2" || item?.type === "jtest";
+  const isN2Bank = () => isExamType(bank);
   const optionLabel = (question, index) => isN2Bank() && question.options.every((option) => !(option.ja || option.en))
     ? String(index + 1)
     : String.fromCharCode(65 + index);
-  const n2TabName = (id) => n2TabNames[state.language === "all" ? "ja" : state.language][id] || text(domain(id));
+  const n2TabName = (id) => (bank.type === "jtest" ? null : n2TabNames[state.language === "all" ? "ja" : state.language][id]) || text(domain(id));
   const n2ScoreEstimate = (questions, selected) => {
     const available = questions.reduce((sum, question) => sum + question.scoreWeight, 0);
     const earned = questions.reduce((sum, question) =>
@@ -224,13 +238,16 @@ const BUILTIN_DOMAINS = DOMAINS;
       passed
     };
   };
+  const n2PassLine = (estimate) => bank.scoring.passTotal == null
+    ? (estimate.complete ? "" : `<p class="result-subtitle">${tr("n2Partial")}</p>`)
+    : `<p class="result-subtitle">${tr("n2PassRule", { pass: bank.scoring.passTotal, min: bank.scoring.sectionMin })}${estimate.complete ? `<br><b>${estimate.passed ? tr("n2Pass") : tr("n2Fail")}</b>` : `<br>${tr("n2Partial")}`}</p>`;
   // Scenario-based mock exam applies only to the built-in CCAR-F bank; other banks keep the plain random draw.
   const SCENARIO_COUNT = 4;
   const SCENARIO_QUESTIONS = 15;
   const useScenarioExam = () => Boolean(bank?.id === BUILTIN_BANK_ID && window.CCARF_SCENARIOS?.length && window.CCARF_QUESTION_SCENARIO);
   const scenarioOf = (question) => {
     if (!useScenarioExam()) return null;
-    const id = window.CCARF_QUESTION_SCENARIO[question.id];
+    const id = window.CCARF_QUESTION_SCENARIO[question.origId ?? question.id];
     return window.CCARF_SCENARIOS.find((item) => item.id === id) || null;
   };
   // Picks 4 scenarios at random and 15 questions from each, grouped by scenario like the real exam.
@@ -238,35 +255,78 @@ const BUILTIN_DOMAINS = DOMAINS;
     const picked = shuffle(window.CCARF_SCENARIOS.filter((item) => QUESTION_BANK.filter((q) => scenarioOf(q)?.id === item.id).length >= SCENARIO_QUESTIONS)).slice(0, SCENARIO_COUNT);
     return picked.flatMap((item) => shuffle(QUESTION_BANK.filter((q) => scenarioOf(q)?.id === item.id)).slice(0, SCENARIO_QUESTIONS));
   };
-  // All progress lives in one object: data[profileId][bankId] = { stats, wrongBook, practice, favorites, resume }.
+  // Progress lives in one object: data[profileId][scope].
+  //   scope = <bankId>      -> { stats, practice, resume }   kept per question bank
+  //   scope = "topic:<id>"  -> { wrongBook, favorites }      shared by every bank of a topic; keys are "<bankId>::<questionId>"
   const readData = () => {
     try {
       const parsed = JSON.parse(localStorage.getItem(DATA_KEY) || "{}");
       return parsed && typeof parsed === "object" ? parsed : {};
     } catch { return {}; }
   };
-  const readPart = (part, fallback) => readData()[state.profileId]?.[state.bankId]?.[part] ?? fallback;
-  const writePart = (part, value) => {
+  const readScope = (scope, part, fallback) => readData()[state.profileId]?.[scope]?.[part] ?? fallback;
+  const writeScope = (scope, part, value) => {
     const data = readData();
     data[state.profileId] ??= {};
-    data[state.profileId][state.bankId] ??= {};
-    if (value == null) delete data[state.profileId][state.bankId][part];
-    else data[state.profileId][state.bankId][part] = value;
+    data[state.profileId][scope] ??= {};
+    if (value == null) delete data[state.profileId][scope][part];
+    else data[state.profileId][scope][part] = value;
     localStorage.setItem(DATA_KEY, JSON.stringify(data));
   };
+  const readPart = (part, fallback) => readScope(state.bankId, part, fallback);
+  const writePart = (part, value) => writeScope(state.bankId, part, value);
+  const topicIdOfBank = (item) => window.BankStore.topicIdOf(item);
+  const topicId = () => topicIdOfBank(bank);
+  const topicScope = () => `topic:${topicId()}`;
+  const topicLabel = (id) => {
+    const name = window.BankStore.topicNameOf(id);
+    return name[state.language === "all" ? "ja" : state.language] || name.en;
+  };
+  const topicBanks = () => banks.filter((item) => topicIdOfBank(item) === topicId());
+  const uidOf = (question) => question.uid || `${state.bankId}::${question.id}`;
+  // Builds a question from a "<bankId>::<questionId>" key. The copy carries its own id, bank and passage group,
+  // so one session can mix questions from several banks of the same topic.
+  const questionFromUid = (uid) => {
+    const cut = String(uid).indexOf("::");
+    if (cut < 0) return null;
+    const source = banks.find((item) => item.id === uid.slice(0, cut));
+    if (!source || topicIdOfBank(source) !== topicId()) return null;
+    const found = source.questions.find((item) => String(item.id) === uid.slice(cut + 2));
+    if (!found) return null;
+    return { ...found, id: uid, uid, origId: found.id, bankId: source.id, passageGroupId: found.passageGroupId ? `${source.id}::${found.passageGroupId}` : undefined };
+  };
+  // Passage groups and problem headings of the banks in a mixed session, under the same composite ids.
+  const buildSessionView = (list) => {
+    const view = { passageGroups: {}, problems: [] };
+    [...new Set(list.map((question) => question.bankId))].forEach((bankId) => {
+      const source = banks.find((item) => item.id === bankId);
+      const prefix = `${bankId}::`;
+      Object.entries(source?.passageGroups || {}).forEach(([groupId, group]) => { view.passageGroups[prefix + groupId] = group; });
+      (source?.problems || []).forEach((problem) => view.problems.push({ ...problem, questionIds: problem.questionIds.map((id) => prefix + id) }));
+    });
+    return view;
+  };
+  const viewBank = () => state.session?.view || bank;
   const stats = () => readPart("stats", {});
-  const wrongBook = () => readPart("wrongBook", {});
-  const saveWrongBook = (book) => writePart("wrongBook", book);
+  const wrongBook = () => readScope(topicScope(), "wrongBook", {});
+  const saveWrongBook = (book) => writeScope(topicScope(), "wrongBook", book);
+  const wrongQuestions = () => {
+    const saved = wrongBook();
+    return Object.keys(saved)
+      .sort((a, b) => (saved[b].lastWrong || 0) - (saved[a].lastWrong || 0))
+      .map((uid) => ({ question: questionFromUid(uid), correctCount: saved[uid].correctCount || 0 }))
+      .filter((item) => item.question);
+  };
   const practiceRecord = () => readPart("practice", {});
   const savePracticeRecord = (record) => writePart("practice", record);
-  const favorites = () => readPart("favorites", {});
-  const saveFavorites = (book) => writePart("favorites", book);
+  const favorites = () => readScope(topicScope(), "favorites", {});
+  const saveFavorites = (book) => writeScope(topicScope(), "favorites", book);
   const profileName = (item) => item.id === "default" ? plain("defaultProfile") : item.name;
   const favoriteQuestions = () => {
     const saved = favorites();
     return Object.keys(saved)
       .sort((a, b) => (saved[b].addedAt || 0) - (saved[a].addedAt || 0))
-      .map((id) => QUESTION_BANK.find((item) => String(item.id) === String(id)))
+      .map((uid) => questionFromUid(uid))
       .filter(Boolean);
   };
   const toggleFavorite = (questionId) => {
@@ -287,21 +347,25 @@ const BUILTIN_DOMAINS = DOMAINS;
   const recordAnswer = (question, selected, mode) => {
     // The practice record holds only the first attempt, so accuracy stays honest.
     // Re-answering in the wrong-answer notebook only updates the notebook, never this record.
-    const practice = practiceRecord();
-    if (mode !== "wrongbook" && !practice[question.id]) {
-      practice[question.id] = { correct: selected === question.answer, answeredAt: Date.now() };
-      savePracticeRecord(practice);
+    // A question copied from another bank of the topic (wrong-answer / favorites sessions) records into its own bank.
+    const owner = question.bankId || state.bankId;
+    const ownId = question.origId ?? question.id;
+    const practice = readScope(owner, "practice", {});
+    if (mode !== "wrongbook" && !practice[ownId]) {
+      practice[ownId] = { correct: selected === question.answer, answeredAt: Date.now() };
+      writeScope(owner, "practice", practice);
     }
+    const key = uidOf(question);
     const book = wrongBook();
     if (selected === question.answer) {
-      const previous = book[question.id];
+      const previous = book[key];
       if (!previous) return;
       const correctCount = (previous.correctCount || 0) + 1;
-      if (correctCount >= 3) delete book[question.id];
-      else book[question.id] = { ...previous, correctCount, lastReviewed: Date.now() };
+      if (correctCount >= 3) delete book[key];
+      else book[key] = { ...previous, correctCount, lastReviewed: Date.now() };
     } else {
-      const previous = book[question.id] || {};
-      book[question.id] = { ...previous, mistakes: (previous.mistakes || 0) + 1, correctCount: 0, lastWrong: Date.now() };
+      const previous = book[key] || {};
+      book[key] = { ...previous, mistakes: (previous.mistakes || 0) + 1, correctCount: 0, lastWrong: Date.now() };
     }
     saveWrongBook(book);
   };
@@ -343,14 +407,12 @@ const BUILTIN_DOMAINS = DOMAINS;
     state.session = null;
     state.collection = kind;
     const isWrong = kind === "wrongbook";
-    const savedWrong = wrongBook();
     const items = isWrong
-      ? Object.keys(savedWrong)
-        .sort((a, b) => (savedWrong[b].lastWrong || 0) - (savedWrong[a].lastWrong || 0))
-        .map((id) => ({ question: QUESTION_BANK.find((item) => String(item.id) === String(id)), correctCount: savedWrong[id].correctCount || 0 }))
-        .filter((item) => item.question)
+      ? wrongQuestions()
       : favoriteQuestions().map((question) => ({ question, correctCount: 0 }));
-    const rowHtml = items.map(({ question, correctCount }) => `<div class="wrong-book-row"><button class="wrong-book-item" data-open-id="${escapeHtml(question.id)}" type="button"><span class="wrong-book-id">#${escapeHtml(question.id)}</span><span class="wrong-book-question">${text(question.prompt) || `${text(domain(question.domain))} #${escapeHtml(question.id)}`}${isWrong ? `<small>${wrongProgress(correctCount)}</small>` : ""}</span><span class="topic-pill">${text(domain(question.domain))}</span></button><button class="wrong-book-remove" data-remove-id="${escapeHtml(question.id)}" type="button" aria-label="${plain("removeWrongQuestion")} #${escapeHtml(question.id)}">${tr("removeWrongQuestion")}</button></div>`);
+    const showBankTag = topicBanks().length > 1;
+    const bankTag = (question) => showBankTag ? `<span class="topic-pill bank-tag">${plainText(banks.find((item) => item.id === question.bankId)?.name || { en: "" })}</span>` : "";
+    const rowHtml = items.map(({ question, correctCount }) => `<div class="wrong-book-row"><button class="wrong-book-item" data-open-id="${escapeHtml(question.id)}" type="button"><span class="wrong-book-id">#${escapeHtml(question.origId ?? question.id)}</span><span class="wrong-book-question">${text(question.prompt).replace(/<img[^>]*>/g, "") || `${text(domain(question.domain))} #${escapeHtml(question.origId ?? question.id)}`}${isWrong ? `<small>${wrongProgress(correctCount)}</small>` : ""}</span>${bankTag(question)}<span class="topic-pill">${text(domain(question.domain))}</span></button><button class="wrong-book-remove" data-remove-id="${escapeHtml(question.id)}" type="button" aria-label="${plain("removeWrongQuestion")} #${escapeHtml(question.origId ?? question.id)}">${tr("removeWrongQuestion")}</button></div>`);
     // The wrong-answer notebook of the built-in bank is grouped by exam scenario.
     const grouped = isWrong && useScenarioExam();
     const rows = grouped
@@ -364,7 +426,7 @@ const BUILTIN_DOMAINS = DOMAINS;
         <div class="quiz-topline"><button class="text-button" id="collection-back" type="button">← ${tr("backHome")}</button></div>
         <section class="wrong-book-section card">
           <div class="wrong-book-heading">
-            <div><h2>${isWrong ? tr("wrongBook") : tr("favoritesHeading")}</h2><p>${items.length} ${isWrong ? tr("wrongBookCount") : tr("favoritesCount")}</p></div>
+            <div><h2>${isWrong ? tr("wrongBook") : tr("favoritesHeading")}</h2><p>${items.length} ${isWrong ? tr("wrongBookCount") : tr("favoritesCount")} · ${tr("sharedInTopic", { topic: topicLabel(topicId()) })}</p></div>
             <div class="wrong-book-actions">
               ${isWrong && items.length ? `<button class="btn btn-quiet btn-small" id="clear-collection" type="button">${tr("clearWrongBook")}</button>` : ""}
               <button class="btn btn-primary" id="start-collection" type="button" ${items.length ? "" : "disabled"}>${isWrong ? tr("startWrongBook") : tr("startFavorites")} →</button>
@@ -402,8 +464,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     const domainOptions = DOMAINS.map((item) => `<option value="${item.id}" ${state.selectedDomain === item.id ? "selected" : ""}>${plainText(item)}</option>`).join("");
     const bestScore = saved[isN2Bank() ? "bestN2Estimate" : "bestExam"];
     const bestText = bestScore == null ? tr("noScore") : `${bestScore} / ${isN2Bank() ? bank.scoring.scaleMax : 1000}`;
-    const savedWrongBook = wrongBook();
-    const wrongIds = Object.keys(savedWrongBook);
+    const wrongIds = wrongQuestions();
     const availableCount = state.selectedDomain === "all" ? QUESTION_BANK.length : QUESTION_BANK.filter((question) => question.domain === state.selectedDomain).length;
     const examSizes = [5, 10, 15, 20, 60];
     const validExamSizes = examSizes.filter((size) => size <= availableCount);
@@ -423,7 +484,8 @@ const BUILTIN_DOMAINS = DOMAINS;
 
     const favoriteList = favoriteQuestions();
     const profileOptions = profiles.list.map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === state.profileId ? "selected" : ""}>${escapeHtml(profileName(item))}</option>`).join("");
-    const bankOptions = banks.map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === bank.id ? "selected" : ""}>${plainText(item.name)} (${item.questions.length})</option>`).join("");
+    const bankOptions = topicBanks().map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === bank.id ? "selected" : ""}>${plainText(item.name)} (${item.questions.length})</option>`).join("");
+    const topicOptions = [...new Set(banks.map(topicIdOfBank))].map((id) => `<option value="${escapeHtml(id)}" ${id === topicId() ? "selected" : ""}>${escapeHtml(topicLabel(id))}</option>`).join("");
     app.innerHTML = `
       <section class="card workspace-card">
         <div class="workspace-bar">
@@ -432,6 +494,10 @@ const BUILTIN_DOMAINS = DOMAINS;
             <select class="domain-select" id="profile-select">${profileOptions}</select>
             <button class="btn btn-secondary btn-small" id="add-profile" type="button">${tr("addProfile")}</button>
             <button class="btn btn-quiet btn-small" id="delete-profile" type="button" ${profiles.list.length > 1 ? "" : "disabled"}>${tr("deleteProfile")}</button>
+          </div>
+          <div class="workspace-group">
+            <label class="select-label" for="topic-select">${tr("topicLabel")}</label>
+            <select class="domain-select" id="topic-select">${topicOptions}</select>
           </div>
           <div class="workspace-group">
             <label class="select-label" for="bank-select">${tr("bankLabel")}</label>
@@ -504,6 +570,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     document.getElementById("profile-select").addEventListener("change", (event) => switchProfile(event.target.value));
     document.getElementById("add-profile").addEventListener("click", addProfile);
     document.getElementById("delete-profile").addEventListener("click", deleteProfile);
+    document.getElementById("topic-select").addEventListener("change", (event) => switchTopic(event.target.value));
     document.getElementById("bank-select").addEventListener("change", (event) => switchBank(event.target.value));
     document.getElementById("import-bank").addEventListener("click", () => { window.location.href = "import.html"; });
     document.getElementById("delete-bank")?.addEventListener("click", deleteBank);
@@ -513,11 +580,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     if (!isUnsavedMode(mode) && savedSession() && !window.confirm(plain("overwriteSavedConfirm"))) return;
     let list;
     if (mode === "wrongbook") {
-      const savedWrongBook = wrongBook();
-      list = Object.keys(savedWrongBook)
-        .sort((a, b) => (savedWrongBook[b].lastWrong || 0) - (savedWrongBook[a].lastWrong || 0))
-        .map((id) => QUESTION_BANK.find((item) => String(item.id) === String(id)))
-        .filter(Boolean);
+      list = wrongQuestions().map((item) => item.question);
       if (!list.length) { renderDashboard(); return; }
     } else if (mode === "favorites") {
       list = favoriteQuestions();
@@ -538,7 +601,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     state.timerId = null;
     if (!isUnsavedMode(mode)) writePart("resume", null);
     const optionOrders = Object.fromEntries(list.map((question) => [question.id, isN2Bank() ? question.options.map((_, index) => index) : shuffle(question.options.map((_, index) => index))]));
-    state.session = { mode, list, optionOrders, current: 0, selected: {}, checked: {}, seconds: mode === "exam" ? (useScenarioExam() ? 7200 : list.length * 90) : null };
+    state.session = { mode, list, optionOrders, view: isUnsavedMode(mode) ? buildSessionView(list) : null, current: 0, selected: {}, checked: {}, seconds: mode === "exam" ? (useScenarioExam() ? 7200 : list.length * 90) : null };
     if (mode === "exam") startExamTimer();
     renderQuiz();
   }
@@ -729,11 +792,11 @@ const BUILTIN_DOMAINS = DOMAINS;
       </div>` : "";
     const practice = practiceRecord();
     const practiceMark = practice[q.id];
-    const wrongEntry = wrongBook()[q.id];
-    const isFavorite = Boolean(favorites()[q.id]);
+    const wrongEntry = wrongBook()[uidOf(q)];
+    const isFavorite = Boolean(favorites()[uidOf(q)]);
     const scenario = (session.mode === "exam" || session.mode === "wrongbook") ? scenarioOf(q) : null;
     const readingGroup = isN2Bank() && q.passageGroupId
-      ? bank.passageGroups?.[q.passageGroupId]
+      ? viewBank().passageGroups?.[q.passageGroupId]
       : null;
     const readingPassage = readingGroup?.passages?.[q.id] || readingGroup?.text;
     const scenarioIndexes = scenario ? session.list.map((item, index) => index).filter((index) => scenarioOf(session.list[index])?.id === scenario.id) : [];
@@ -753,8 +816,8 @@ const BUILTIN_DOMAINS = DOMAINS;
       : [];
     const n2CurrentDomain = isN2Bank() ? q.domain : null;
     const n2ProblemTitle = (question) => (question.passageGroupId
-      ? bank.passageGroups[question.passageGroupId]?.title
-      : bank.problems?.find((item) => item.questionIds.includes(question.id))?.title) || "";
+      ? viewBank().passageGroups[question.passageGroupId]?.title
+      : viewBank().problems?.find((item) => item.questionIds.includes(question.id))?.title) || "";
     const n2Problems = [];
     if (isN2Bank()) {
       n2Domains.find((item) => item.id === n2CurrentDomain).questions.forEach((entry) => {
@@ -772,7 +835,7 @@ const BUILTIN_DOMAINS = DOMAINS;
         : question.id.match(/\d+$/)?.[0] || tabIndex + 1;
       return `<button class="map-dot ${index === session.current ? "is-current" : ""} ${answered ? "is-answered" : ""} ${practice[question.id] ? "is-practiced" : ""}" data-jump="${index}" type="button" aria-label="${escapeHtml(n2TabName(n2CurrentDomain))} ${number}" aria-current="${index === session.current ? "step" : "false"}">${number}</button>`;
     }).join("");
-    const problemInfo = isN2Bank() ? (readingGroup || bank.problems?.find((item) => item.questionIds.includes(q.id))) : null;
+    const problemInfo = isN2Bank() ? (readingGroup || viewBank().problems?.find((item) => item.questionIds.includes(q.id))) : null;
     const readingInstruction = problemInfo?.instruction
       ? `<div class="n2-reading-instruction"><p>${formattedPassageText(problemInfo.instruction)}</p></div>`
       : "";
@@ -790,9 +853,10 @@ const BUILTIN_DOMAINS = DOMAINS;
     const n2StemPrefix = () => {
       if (!isN2Bank() || readingGroup) return "";
       if (q.label) return `${q.label}　`;
-      const number = q.id.match(/^[LG]-(\d+)$/)?.[1];
+      const ownId = String(q.origId ?? q.id);
+      const number = ownId.match(/^[LG]-(\d+)$/)?.[1];
       if (number) return `${Number(number)}　`;
-      const listening = q.id.match(/^S(\d)-(\d+)([ab])?$/);
+      const listening = ownId.match(/^S(\d)-(\d+)([ab])?$/);
       if (!listening) return "";
       const [, part, no, sub] = listening;
       if (part === "5" && sub) return `${Number(no)}番　質問${sub === "a" ? 1 : 2}　`;
@@ -823,7 +887,15 @@ const BUILTIN_DOMAINS = DOMAINS;
             </section>` : ""}` : "";
     // Listening: answer every question of the 問題 first, then confirm them all at once.
     const deferredEntries = isN2Bank() && session.mode !== "exam" && q.domain === "listening"
-      ? n2Problems.find((item) => item.title === n2CurrentProblem)?.questions || []
+      ? (() => {
+          const all = n2Problems.find((item) => item.title === n2CurrentProblem)?.questions || [];
+          // J.TEST plays one recording per passage (or per single question), so confirm only that unit.
+          if (topicId() === "jtest") {
+            const unit = all.filter(({ question }) => q.passageGroupId ? question.passageGroupId === q.passageGroupId : question.id === q.id);
+            return unit.length ? unit : all;
+          }
+          return all;
+        })()
       : null;
     const canCheck = deferredEntries
       ? deferredEntries.every(({ question }) => session.selected[question.id] != null)
@@ -840,7 +912,7 @@ const BUILTIN_DOMAINS = DOMAINS;
         ${sidebar}
         <article class="card question-card">
           <div class="question-meta"><div class="question-meta-left"><span class="question-number">${tr("question")} ${scenario ? `${session.current - scenarioIndexes[0] + 1} ${tr("of")} ${scenarioIndexes.length}` : `${session.current + 1} ${tr("of")} ${session.list.length}`} · #${q.id}</span>${practiceMark ? `<span class="practice-mark ${practiceMark.correct ? "is-good" : "is-bad"}">${tr("practicedMark")} · ${practiceMark.correct ? tr("lastCorrect") : tr("lastWrong")}</span>` : ""}${wrongEntry ? `<span class="practice-mark is-bad">${tr("wrongTimes", { n: wrongEntry.mistakes || 0 })}</span><span class="practice-mark is-good">${tr("correctTimes", { n: wrongEntry.correctCount || 0 })}</span>` : ""}</div><div class="question-meta-right"><button class="favorite-toggle ${isFavorite ? "is-on" : ""}" id="toggle-favorite" type="button" aria-pressed="${isFavorite}">${isFavorite ? "★" : "☆"} ${isFavorite ? tr("favorited") : tr("favorite")}</button><span class="topic-pill">${text(domain(q.domain))}</span></div></div>
-          <p class="question-text">${formattedPassageText(readingGroup?.questionPrompts?.[q.id] || "") || `${escapeHtml(n2StemPrefix())}${text(q.prompt)}`}</p>
+          <p class="question-text">${formattedPassageText(readingGroup?.questionPrompts?.[q.origId ?? q.id] || "") || `${escapeHtml(n2StemPrefix())}${text(q.prompt)}`}</p>
           <div class="options">${options}</div>
           <div class="quiz-controls">
             <button class="btn btn-quiet" id="prev-question" type="button" ${session.current === 0 || scenarioFirst ? "disabled" : ""}>← ${tr("previous")}</button>
@@ -876,7 +948,7 @@ const BUILTIN_DOMAINS = DOMAINS;
     document.getElementById("exit-quiz").addEventListener("click", openExitChoiceDialog);
     document.getElementById("pause-exam")?.addEventListener("click", pauseExam);
     document.getElementById("n2-live-score")?.addEventListener("click", showN2LiveScore);
-    document.getElementById("toggle-favorite").addEventListener("click", () => toggleFavorite(q.id));
+    document.getElementById("toggle-favorite").addEventListener("click", () => toggleFavorite(uidOf(q)));
     const checkButton = document.getElementById("check-answer");
     if (checkButton) checkButton.addEventListener("click", () => {
       (deferredEntries ? deferredEntries.map((entry) => entry.question) : [q]).forEach((question) => {
@@ -953,7 +1025,7 @@ const BUILTIN_DOMAINS = DOMAINS;
             }).join("")}
             <div class="n2-section-score is-total"><span>${tr("n2Total")}</span><strong>${n2Estimate.complete ? n2Estimate.score : "–"} / ${bank.scoring.scaleMax}</strong></div>
           </div>
-          <p class="result-subtitle">${tr("n2PassRule", { pass: bank.scoring.passTotal, min: bank.scoring.sectionMin })}${n2Estimate.complete ? `<br><b>${n2Estimate.passed ? tr("n2Pass") : tr("n2Fail")}</b>` : `<br>${tr("n2Partial")}`}</p>` : ""}
+          ${n2PassLine(n2Estimate)}` : ""}
           ${improved ? `<p class="result-subtitle" style="color:var(--purple);margin-top:8px">✦ ${tr("scoreSaved")}</p>` : ""}
           ${timeUp ? `<p class="result-subtitle" style="margin-top:8px">${tr("timeUp")}</p>` : ""}
           <div class="result-actions"><button class="btn btn-primary" id="retry" type="button">${tr("retry")}</button><button class="btn btn-quiet" id="go-home" type="button">${tr("home")}</button></div>
@@ -1003,6 +1075,40 @@ const BUILTIN_DOMAINS = DOMAINS;
       }
       localStorage.setItem(FLAG, "1");
     } catch {}
+  }
+
+  // One-time move: the wrong-answer notebook and favorites used to be kept per bank. They are now shared by topic,
+  // under the key "<bankId>::<questionId>". The old data is backed up first; entries of unknown banks stay where they are.
+  function migrateToTopics() {
+    if (localStorage.getItem(TOPICS_FLAG)) return;
+    try {
+      const raw = localStorage.getItem(DATA_KEY);
+      const data = raw ? JSON.parse(raw) : {};
+      const topicOfBankId = (id) => { const found = banks.find((item) => item.id === id); return found ? topicIdOfBank(found) : null; };
+      const parts = ["wrongBook", "favorites"];
+      const hasEntries = (scopeData, part) => Object.keys(scopeData?.[part] || {}).length > 0;
+      const plan = [];
+      let leftover = false;
+      Object.values(data).forEach((profile) => Object.keys(profile || {}).filter((scope) => !scope.startsWith("topic:")).forEach((scope) => {
+        if (!parts.some((part) => hasEntries(profile[scope], part))) return;
+        const topic = topicOfBankId(scope);
+        if (topic) plan.push({ profile, scope, topic });
+        else leftover = true; // a bank that is not loaded (for example, browser storage was unavailable): try again next time
+      }));
+      if (plan.length) {
+        localStorage.setItem(`${DATA_KEY}-backup-topics-${Date.now()}`, raw);
+        plan.forEach(({ profile, scope, topic }) => parts.forEach((part) => {
+          if (!hasEntries(profile[scope], part)) return;
+          const target = ((profile[`topic:${topic}`] ??= {})[part] ??= {});
+          Object.entries(profile[scope][part]).forEach(([questionId, entry]) => { target[`${scope}::${questionId}`] = entry; });
+          delete profile[scope][part];
+        }));
+        localStorage.setItem(DATA_KEY, JSON.stringify(data));
+      }
+      if (!leftover) localStorage.setItem(TOPICS_FLAG, "1");
+    } catch (error) {
+      console.warn("Topic migration skipped:", error);
+    }
   }
 
   function loadProfiles() {
@@ -1062,6 +1168,21 @@ const BUILTIN_DOMAINS = DOMAINS;
     DOMAINS = next.domains;
     state.selectedDomain = "all";
     localStorage.setItem(BANK_KEY, next.id);
+    try {
+      const remembered = JSON.parse(localStorage.getItem(TOPIC_BANKS_KEY) || "{}");
+      localStorage.setItem(TOPIC_BANKS_KEY, JSON.stringify({ ...remembered, [topicIdOfBank(next)]: next.id }));
+    } catch {}
+  }
+
+  // Switching topic opens the bank last used in that topic, or its first bank.
+  function switchTopic(id) {
+    let remembered = {};
+    try { remembered = JSON.parse(localStorage.getItem(TOPIC_BANKS_KEY) || "{}"); } catch {}
+    const inTopic = banks.filter((item) => topicIdOfBank(item) === id);
+    const next = inTopic.find((item) => item.id === remembered[id]) || inTopic[0];
+    if (!next) return;
+    activate(next);
+    renderDashboard();
   }
 
   function switchBank(id) {
@@ -1096,7 +1217,8 @@ const BUILTIN_DOMAINS = DOMAINS;
     } catch {
       state.notice = { text: plain("storageUnavailable"), error: true };
     }
-    banks = [builtinBank(), ...n2BuiltinBanks(), ...imported].filter(Boolean);
+    banks = [builtinBank(), ...n2BuiltinBanks(), ...jtestBuiltinBanks(), ...imported].filter(Boolean);
+    migrateToTopics();
     activate(banks.find((item) => item.id === localStorage.getItem(BANK_KEY)) || banks[0]);
     document.querySelectorAll(".language-button").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.language)));
     document.getElementById("home-link").addEventListener("click", (event) => {
