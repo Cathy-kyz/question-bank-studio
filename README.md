@@ -150,3 +150,7 @@ N2 の過去問は、`"type": "jlpt-n2"` を付けた専用の JSON 形式で取
 ### API キーを別のブラウザーでも使う（任意）
 
 ログインしている状態で API キーを保存すると、Neon の `user_settings` テーブル（自分の行だけ読み書き可、RLS）にも保存され、別のブラウザーでもログインするだけで使えます。事前に `db/schema-settings.sql` を Neon の SQL Editor で実行し、Data API の「Refresh schema cache」を押してください。キーは平文で保存されます。ログインしていない場合は従来どおりこのブラウザーにだけ保存されます。
+
+### 共用キー（Cloudflare Worker 経由・任意）
+
+`ai-worker/` の Worker をデプロイして `cloud-config.js` の `aiProxyUrl` に URL を入れると、Gemini キーは Cloudflare の Secret にだけ置かれ、ログインしたユーザーは各ブラウザーでキーを入力せずに「AIに質問」を使えます。手順は `ai-worker/README.md` を参照してください。`aiProxyUrl` が空のときは、上記の「自分のキー」方式で動きます。

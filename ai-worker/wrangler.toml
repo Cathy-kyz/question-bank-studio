@@ -1,0 +1,9 @@
+name = "quiz-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# 公開してよい値です。キー（GEMINI_API_KEY）はここに書かず、Secret として登録します。
+DATA_API_URL = "https://ep-muddy-surf-bikjz6mg.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1"
+ALLOWED_ORIGIN = "https://cathy-kyz.github.io"
+MODEL = "gemini-flash-latest"

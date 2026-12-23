@@ -196,7 +196,7 @@
       }
     }
 
-    return { enabled, state, signUp, signIn, signOut, refreshSession, rest, noteWrite, flush, sync, onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
+    return { enabled, state, signUp, signIn, signOut, refreshSession, rest, token, noteWrite, flush, sync, onChange: (fn) => { listeners.add(fn); return () => listeners.delete(fn); } };
   }
 
   if (typeof module !== "undefined" && module.exports) module.exports = { createCloudSync };

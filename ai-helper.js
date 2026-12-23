@@ -5,9 +5,9 @@
   const DEFAULT_MODEL = "gemini-flash-latest";
   const FALLBACK_MODEL = "gemini-flash-lite-latest";
   const T = {
-    ja: { ask: "🤖 AIに質問", title: "AIの解説", placeholder: "続けて質問（例：なぜBは違う？）", send: "送信", thinking: "考え中…", needKey: "Gemini の API キーを入力してください（このブラウザーにだけ保存されます）。", key: "APIキー", model: "モデル", save: "保存", settings: "設定", clear: "キーを削除", first: "この問題を解説して", noImage: "※ 画像は AI に送られません。", failed: "AIの呼び出しに失敗しました：", cloudOk: "クラウドにも保存しました。別のブラウザーでもログインすれば使えます。", cloudOff: "ログインしていないため、このブラウザーにだけ保存しました（☁ からログインすると他のブラウザーでも使えます）。", cloudErr: "クラウドへの保存に失敗しました（db/schema-settings.sql を実行しましたか？）。このブラウザーには保存済みです。", noStorage: "このブラウザーはキーを保存できません（プライベートモード等）。このページを閉じるまでは使えます。", badKey: "キーに全角文字などが含まれています。AI Studio からコピーし直してください。", network: "（通信エラー：ネットワーク・社内プロキシ・広告ブロッカーが generativelanguage.googleapis.com をブロックしている可能性があります）", lang: "日本語", saved: "保存しました" },
-    zh: { ask: "🤖 问 AI", title: "AI 讲解", placeholder: "继续追问（例：为什么 B 不对？）", send: "发送", thinking: "思考中…", needKey: "请输入 Gemini 的 API key（只保存在这个浏览器里）。", key: "API key", model: "模型", save: "保存", settings: "设置", clear: "删除 key", first: "请讲解这道题", noImage: "※ 图片不会发给 AI。", failed: "调用 AI 失败：", cloudOk: "已同时保存到云端，其他浏览器登录后即可使用。", cloudOff: "未登录，只保存在这个浏览器（点 ☁ 登录后，其他浏览器也能用）。", cloudErr: "保存到云端失败（是否已执行 db/schema-settings.sql？）。已保存在本浏览器。", noStorage: "这个浏览器无法保存 key（可能是隐私/无痕模式）。关闭页面前仍可使用。", badKey: "key 里有全角字符等非法字符，请从 AI Studio 重新复制。", network: "（网络错误：可能是网络、公司代理或广告拦截器屏蔽了 generativelanguage.googleapis.com）", lang: "中文", saved: "已保存" },
-    en: { ask: "🤖 Ask AI", title: "AI explanation", placeholder: "Follow-up (e.g. why is B wrong?)", send: "Send", thinking: "Thinking…", needKey: "Enter your Gemini API key (stored only in this browser).", key: "API key", model: "Model", save: "Save", settings: "Settings", clear: "Remove key", first: "Explain this question", noImage: "Images are not sent to the AI.", failed: "AI request failed: ", cloudOk: "Also saved to the cloud; sign in on another browser to use it.", cloudOff: "Not signed in, so the key is stored in this browser only (sign in via ☁ to use it elsewhere).", cloudErr: "Saving to the cloud failed (did you run db/schema-settings.sql?). It is saved in this browser.", noStorage: "This browser cannot store the key (private mode?). It works until you close the page.", badKey: "The key contains invalid characters. Copy it again from AI Studio.", network: " (Network error: a proxy, firewall or ad blocker may be blocking generativelanguage.googleapis.com)", lang: "English", saved: "Saved" }
+    ja: { ask: "🤖 AIに質問", title: "AIの解説", placeholder: "続けて質問（例：なぜBは違う？）", send: "送信", thinking: "考え中…", needKey: "Gemini の API キーを入力してください（このブラウザーにだけ保存されます）。", key: "APIキー", model: "モデル", save: "保存", settings: "設定", clear: "キーを削除", first: "この問題を解説して", noImage: "※ 画像は AI に送られません。", failed: "AIの呼び出しに失敗しました：", shared: "共用キー使用中（要ログイン ☁）", cloudOk: "クラウドにも保存しました。別のブラウザーでもログインすれば使えます。", cloudOff: "ログインしていないため、このブラウザーにだけ保存しました（☁ からログインすると他のブラウザーでも使えます）。", cloudErr: "クラウドへの保存に失敗しました（db/schema-settings.sql を実行しましたか？）。このブラウザーには保存済みです。", noStorage: "このブラウザーはキーを保存できません（プライベートモード等）。このページを閉じるまでは使えます。", badKey: "キーに全角文字などが含まれています。AI Studio からコピーし直してください。", network: "（通信エラー：ネットワーク・社内プロキシ・広告ブロッカーが generativelanguage.googleapis.com をブロックしている可能性があります）", lang: "日本語", saved: "保存しました" },
+    zh: { ask: "🤖 问 AI", title: "AI 讲解", placeholder: "继续追问（例：为什么 B 不对？）", send: "发送", thinking: "思考中…", needKey: "请输入 Gemini 的 API key（只保存在这个浏览器里）。", key: "API key", model: "模型", save: "保存", settings: "设置", clear: "删除 key", first: "请讲解这道题", noImage: "※ 图片不会发给 AI。", failed: "调用 AI 失败：", shared: "使用共用 key（需登录 ☁）", cloudOk: "已同时保存到云端，其他浏览器登录后即可使用。", cloudOff: "未登录，只保存在这个浏览器（点 ☁ 登录后，其他浏览器也能用）。", cloudErr: "保存到云端失败（是否已执行 db/schema-settings.sql？）。已保存在本浏览器。", noStorage: "这个浏览器无法保存 key（可能是隐私/无痕模式）。关闭页面前仍可使用。", badKey: "key 里有全角字符等非法字符，请从 AI Studio 重新复制。", network: "（网络错误：可能是网络、公司代理或广告拦截器屏蔽了 generativelanguage.googleapis.com）", lang: "中文", saved: "已保存" },
+    en: { ask: "🤖 Ask AI", title: "AI explanation", placeholder: "Follow-up (e.g. why is B wrong?)", send: "Send", thinking: "Thinking…", needKey: "Enter your Gemini API key (stored only in this browser).", key: "API key", model: "Model", save: "Save", settings: "Settings", clear: "Remove key", first: "Explain this question", noImage: "Images are not sent to the AI.", failed: "AI request failed: ", shared: "Shared key in use (sign in via ☁)", cloudOk: "Also saved to the cloud; sign in on another browser to use it.", cloudOff: "Not signed in, so the key is stored in this browser only (sign in via ☁ to use it elsewhere).", cloudErr: "Saving to the cloud failed (did you run db/schema-settings.sql?). It is saved in this browser.", noStorage: "This browser cannot store the key (private mode?). It works until you close the page.", badKey: "The key contains invalid characters. Copy it again from AI Studio.", network: " (Network error: a proxy, firewall or ad blocker may be blocking generativelanguage.googleapis.com)", lang: "English", saved: "Saved" }
   };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // If the browser refuses localStorage (private mode, blocked storage), the key is kept in memory until the page is closed.
@@ -23,6 +23,7 @@
     .replace(/\{([^|{}]+)\|[^{}]*\}/g, "$1")
     .replace(/<u>(.*?)<\/u>/g, "「$1」")
     .replace(/<[^>]+>/g, "");
+  const proxyUrl = () => (window.CLOUD_CONFIG?.aiProxyUrl || "").trim();
   const history = new Map();
   let notices = "";
 
@@ -62,11 +63,20 @@
   let thinkingOk = true;
   const requestOnce = async (cfg, model, contents, onText) => {
     const body = { contents, generationConfig: { maxOutputTokens: 1200, ...(thinkingOk ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } };
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.key },
-      body: JSON.stringify(body)
-    });
+    // With a shared-key Worker configured (cloud-config.js aiProxyUrl) the key never reaches the browser; the login token proves who is asking.
+    const proxy = proxyUrl();
+    let response;
+    if (proxy) {
+      let jwt;
+      try { jwt = await window.CloudSync.token(); } catch (error) { error.status = 401; throw error; }
+      response = await fetch(proxy, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` }, body: JSON.stringify({ ...body, model }) });
+    } else {
+      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.key },
+        body: JSON.stringify(body)
+      });
+    }
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
       const error = new Error(`${response.status} ${data?.error?.message || response.statusText}`);
@@ -136,12 +146,13 @@
     const render = () => {
       const cfg = load();
       const chat = history.get(key) || [];
-      const needKey = !cfg.key;
+      const shared = Boolean(proxyUrl());
+      const needKey = !shared && !cfg.key;
       box.innerHTML = `
         <div class="ai-panel">
-          <div class="ai-head"><strong>${t.title}</strong><button class="text-button" data-ai="settings" type="button">${t.settings}</button></div>
+          <div class="ai-head"><strong>${t.title}</strong>${shared ? `<small class="ai-note">${t.shared}</small>` : `<button class="text-button" data-ai="settings" type="button">${t.settings}</button>`}</div>
           ${needKey ? `<p class="ai-note">${t.needKey}</p>` : ""}
-          <div class="ai-settings" ${needKey ? "" : "hidden"}>
+          <div class="ai-settings" ${shared ? "hidden" : needKey ? "" : "hidden"}>
             <label>${t.key}<input type="password" data-ai="key" autocomplete="off" placeholder="AIza..." value=""></label>
             <label>${t.model}<input type="text" data-ai="model" value="${esc(cfg.model || DEFAULT_MODEL)}"></label>
             <div class="ai-actions"><button class="btn btn-secondary btn-small" data-ai="save" type="button">${t.save}</button>${cfg.key ? `<button class="btn btn-quiet btn-small" data-ai="clear" type="button">${t.clear}</button>` : ""}</div>
@@ -152,7 +163,7 @@
           <small class="ai-note">${t.noImage}</small>
         </div>`;
       const q = (name) => box.querySelector(`[data-ai="${name}"]`);
-      q("settings").addEventListener("click", () => { const panel = box.querySelector(".ai-settings"); panel.hidden = !panel.hidden; });
+      q("settings")?.addEventListener("click", () => { const panel = box.querySelector(".ai-settings"); panel.hidden = !panel.hidden; });
       q("save")?.addEventListener("click", async () => {
         const next = { ...load(), model: q("model").value.trim() || DEFAULT_MODEL };
         const typed = q("key").value.replace(/\s+/g, "");
@@ -190,7 +201,7 @@
       q("q")?.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); q("send").click(); } });
       if (!needKey && !chat.length && options.autoAsk && !box.dataset.autostart) { box.dataset.autostart = "1"; send(t.first); }
     };
-    if (load().key) render();
+    if (proxyUrl() || load().key) render();
     else { box.innerHTML = `<p class="ai-note">…</p>`; cloudPull().then(() => render()); }
   }
 
